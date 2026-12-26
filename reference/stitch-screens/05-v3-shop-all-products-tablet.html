@@ -1,0 +1,288 @@
+<!-- V3 Shop All Products (Tablet) -->
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Products — NEHA ENTERPRISES V3 (Tablet)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-orange': '#FF5722',
+        'on-electric-orange': '#181818',
+        'soft-lavender': '#DCD3FF',
+        'on-soft-lavender': '#181818',
+        'warm-cream': '#FFF4E5',
+        'on-warm-cream': '#181818',
+        'deep-charcoal': '#181818',
+        'on-deep-charcoal': '#FFFFFF',
+        'fresh-lime': '#D4F478',
+        'on-fresh-lime': '#181818',
+        'pure-white': '#FFFFFF',
+        'muted-text': '#6B7280',
+        'light-border': '#E5E7EB',
+        'soft-blue': '#DBEAFE',
+        'on-soft-blue': '#181818',
+        'primary': '#FF5722',
+        'on-primary': '#181818',
+        'secondary': '#DCD3FF',
+        'on-secondary': '#181818',
+        'tertiary': '#D4F478',
+        'on-tertiary': '#181818',
+        'surface': '#FFFFFF',
+        'surface-container-low': '#FFF4E5',
+        'surface-container': '#F9FAFB',
+        'surface-container-high': '#F3F4F6',
+        'on-surface': '#181818',
+        'on-surface-variant': '#6B7280',
+        'outline': '#6B7280',
+        'outline-variant': '#E5E7EB',
+        'dark-surface': '#181818',
+        'on-dark-surface': '#FFFFFF',
+        'dark-surface-container': '#242428',
+        'dark-outline-variant': '#36363C',
+        'success': '#10B981',
+        'on-success': '#181818',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['80px', { lineHeight: '84px', letterSpacing: '-2px', fontWeight: '700' }],
+        'display-xl-mobile': ['36px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '200ms',
+        'card-zoom': '320ms',
+        'section-reveal': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-zoom': '0ms',
+        'section-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-zoom': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'section-reveal': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden pb-20">
+
+  <!-- Announcement Bar -->
+  <div class="bg-deep-charcoal text-on-deep-charcoal py-2 px-5 flex items-center justify-between">
+    <span class="font-body text-body-sm">189 catalogue entries · Sample retail pricing</span>
+    <a href="#v3-tablet-footer" class="font-label text-label-sm text-tertiary">Support</a>
+  </div>
+
+  <!-- Tablet Header (Verbatim Shell Parity) -->
+  <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant px-5 py-3">
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="document.getElementById(&#39;v3-tablet-drawer&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Menu" class="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined" style="font-size: 20px;">menu</span>
+        </button>
+        <a href="../v3-tablet/NehaV3Tablet.html" class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-sm bg-primary text-on-primary font-display text-headline-sm flex items-center justify-center">N</span>
+          <span class="font-display text-headline-sm text-on-surface">NEHA ENTERPRISES</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="document.getElementById(&#39;v3-tablet-search&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Search" class="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center">
+          <span class="material-symbols-outlined" style="font-size: 20px;">search</span>
+        </button>
+        <button type="button" onclick="showToast(&#39;Cart opened&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal font-label text-label-md">
+          <span class="material-symbols-outlined" style="font-size: 18px;">shopping_bag</span>
+          <span id="v3-t-cart" class="tabular-nums">2</span>
+        </button>
+      </div>
+    </div>
+    <div id="v3-tablet-search" class="hidden pt-3">
+      <input type="search" placeholder="What are you looking for today?" class="w-full rounded-full bg-surface-container border border-outline-variant px-4 py-2 text-body-md">
+    </div>
+    <nav id="v3-tablet-drawer" class="hidden pt-3 grid grid-cols-3 gap-2 font-label text-label-md">
+      <a href="#" class="py-1.5 text-primary">Shop All (189)</a>
+      <a href="../v3-tablet/NehaV3Tablet.html" class="py-1.5">Homepage</a>
+      <a href="../v3-pdp-tablet/V3ProductDetailTablet.html" class="py-1.5">Product Details</a>
+    </nav>
+  </header>
+
+  <main class="min-h-[1024px] px-5 py-6 flex flex-col gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-label text-label-sm text-muted-text">
+      <a href="../v3-tablet/NehaV3Tablet.html">Home</a>
+      <span>/</span>
+      <span class="text-on-surface">Shop All Products</span>
+    </nav>
+
+    <!-- Editorial Category Hero -->
+    <section class="rounded-xl overflow-hidden border border-outline-variant bg-warm-cream p-6 flex flex-col gap-4">
+      <span class="inline-flex self-start px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">189 CATALOGUE ENTRIES</span>
+      <h1 class="font-display text-display-md text-on-warm-cream">Every Appliance. Every Room.</h1>
+      <p class="font-body text-body-md text-on-warm-cream">Refrigerators (50), Washing Machines (49), Smart TVs (40), Furniture (30) &amp; Cooling (20).</p>
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        <button type="button" onclick="tFilter(&#39;All&#39;)" class="px-4 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal font-label text-label-sm shrink-0">All (189)</button>
+        <button type="button" onclick="tFilter(&#39;Refrigerators&#39;)" class="px-4 py-2 rounded-full bg-soft-lavender text-on-soft-lavender font-label text-label-sm shrink-0">Refrigerators (50)</button>
+        <button type="button" onclick="tFilter(&#39;Washing Machines&#39;)" class="px-4 py-2 rounded-full bg-surface border border-outline-variant font-label text-label-sm shrink-0">Washing Machines (49)</button>
+        <button type="button" onclick="tFilter(&#39;Televisions&#39;)" class="px-4 py-2 rounded-full bg-tertiary text-on-tertiary font-label text-label-sm shrink-0">Smart TVs (40)</button>
+        <button type="button" onclick="tFilter(&#39;Furniture&#39;)" class="px-4 py-2 rounded-full bg-soft-blue text-on-soft-blue font-label text-label-sm shrink-0">Furniture (30)</button>
+      </div>
+    </section>
+
+    <!-- Collapsible Filters & Sort Bar -->
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" onclick="document.getElementById(&#39;t-filter-panel&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-deep-charcoal font-label text-label-md">
+          <span class="material-symbols-outlined" style="font-size: 18px;">tune</span>
+          <span>Filters</span>
+        </button>
+        <select onchange="tSort(this.value)" class="rounded-full bg-surface border border-outline-variant px-4 py-2 font-label text-label-sm">
+          <option value="featured">Sort: Featured</option>
+          <option value="asc">Price: Low to High</option>
+          <option value="desc">Price: High to Low</option>
+        </select>
+      </div>
+      <div id="t-filter-panel" class="hidden rounded-lg bg-surface-container border border-outline-variant p-4 grid grid-cols-3 gap-4">
+        <div>
+          <p class="font-label text-label-sm text-muted-text mb-2">BRANDS</p>
+          <div class="flex flex-wrap gap-1.5 font-label text-label-sm">
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">Godrej</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">LG</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">Whirlpool</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">Voltas</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">AIWA</span>
+          </div>
+        </div>
+        <div>
+          <p class="font-label text-label-sm text-muted-text mb-2">ENERGY RATING</p>
+          <div class="flex flex-wrap gap-1.5 font-label text-label-sm">
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">5-Star</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant">3-Star</span>
+          </div>
+        </div>
+        <div>
+          <p class="font-label text-label-sm text-muted-text mb-2">SEARCH</p>
+          <input type="search" oninput="tSearch(this.value)" placeholder="Model or brand..." class="w-full rounded-sm border border-outline-variant px-3 py-1.5 text-body-sm">
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Column Tablet Product Grid -->
+    <section id="t-grid" class="grid grid-cols-3 gap-4 items-stretch"></section>
+
+    <!-- Load More -->
+    <div class="flex justify-center pt-2">
+      <button type="button" onclick="showToast(&#39;Loaded next 9 entries&#39;)" class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md">Load More Products</button>
+    </div>
+  </main>
+
+  <footer id="v3-tablet-footer" class="bg-deep-charcoal text-on-deep-charcoal px-5 py-10">
+    <div class="flex justify-between items-start gap-6">
+      <div>
+        <span class="font-display text-headline-md text-on-deep-charcoal">NEHA ENTERPRISES</span>
+        <p class="font-body text-body-sm text-secondary mt-1">Everything Tech. Anything Possible.</p>
+      </div>
+      <p class="font-body text-body-sm text-secondary">contact@neha-enterprises.example</p>
+    </div>
+  </footer>
+
+  <div id="v3-t-toast" class="hidden fixed bottom-5 right-5 z-50 rounded-full bg-deep-charcoal text-on-deep-charcoal px-4 py-2 font-label text-label-md">Updated</div>
+
+  <script data-stitch-original-script="4ed9518bf45848dc===../../images/prod_appliance_fridge.jpg|||4ed9518bf45848dc===../../images/prod_appliance_fridge.jpg|||e34ceeddd9b8abbf===../../images/v3_washer_laundry.jpg|||e34ceeddd9b8abbf===../../images/v3_washer_laundry.jpg|||a0dcbc55d4fcb91f===../../images/prod_tv.jpg|||a0dcbc55d4fcb91f===../../images/prod_tv.jpg|||8c839c65c2a769cb===../../images/v3_furniture_living.jpg|||5e70a9a630e1ff4f===../../images/v3_ac_living.jpg|||d2ae85fc2d099e8b===../../images/v3_freezer_dispenser.jpg">
+    const tItems = [
+      { brand: 'Godrej', title: 'Frost-Free 265L', cat: 'Refrigerators', price: 28490, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAVg0hnodI7cwW8IZ6WjpyL0KPfdZLwuvLPVcX6J3kBOrctECVbxP6sZcp9eFJ9yHq8JWIASzW-4S4zhKODviI8VBeeYSyzSVdrqV_6pKxGrG_e0r1Dkn3P2a-Lp_NCZe1dk15s2x_xqqQzDr0DIc-zL8mCDLZkoSrXof9peYtDEOvx-TyMFCxmOpfLkB7wPDoKHEjFlyXB65VxuugS2X4NeH8Z9c48l2W-nS6TfHUKVfT5xrUfkJG0eVMtXUycwnE' },
+      { brand: 'Whirlpool', title: 'Intellifresh 308L', cat: 'Refrigerators', price: 33990, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAVg0hnodI7cwW8IZ6WjpyL0KPfdZLwuvLPVcX6J3kBOrctECVbxP6sZcp9eFJ9yHq8JWIASzW-4S4zhKODviI8VBeeYSyzSVdrqV_6pKxGrG_e0r1Dkn3P2a-Lp_NCZe1dk15s2x_xqqQzDr0DIc-zL8mCDLZkoSrXof9peYtDEOvx-TyMFCxmOpfLkB7wPDoKHEjFlyXB65VxuugS2X4NeH8Z9c48l2W-nS6TfHUKVfT5xrUfkJG0eVMtXUycwnE' },
+      { brand: 'LG', title: 'Front Load 7kg', cat: 'Washing Machines', price: 31990, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDs88n3L4u2NDeffP1iK76vTHY64jXiYs84oN6wBymKwq9WcUtqdvvFpxMR6cBj0GC3TWj0uSHSqYCU9N5Y1kqW8eiBUMV4EGs0VyL9sjIythk5y4mNpP3IvEx4lNP8-ozPcUUjiMijwDM720n_1zcMVOtiPMqM_D0-v19fjHPZAxbXJhpoRXP8SXNdYPsH95dK5fd9AGbbBKwu81_aTH07gQHQiDFAJBnXMPdYODB-Kv41UeO3zt3u6qPu' },
+      { brand: 'Voltas Beko', title: 'Semi-Auto 8kg', cat: 'Washing Machines', price: 14490, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDs88n3L4u2NDeffP1iK76vTHY64jXiYs84oN6wBymKwq9WcUtqdvvFpxMR6cBj0GC3TWj0uSHSqYCU9N5Y1kqW8eiBUMV4EGs0VyL9sjIythk5y4mNpP3IvEx4lNP8-ozPcUUjiMijwDM720n_1zcMVOtiPMqM_D0-v19fjHPZAxbXJhpoRXP8SXNdYPsH95dK5fd9AGbbBKwu81_aTH07gQHQiDFAJBnXMPdYODB-Kv41UeO3zt3u6qPu' },
+      { brand: 'AIWA', title: '55" 4K Google TV', cat: 'Televisions', price: 42990, img: 'https://lh3.googleusercontent.com/aida/ALJJyrBH9fDdRj_pTJZQZhEziodpL1HmZ0V4oVPnwCWwJ9G6Z7bvwOOzYDuihNOcLe-vIaL1xBU8YOdV6dIpyt2duOd0UkSIzd6rSO5e2MzLFEOttrq6UvExBnVOKTHq5qcBThJjlhrsi5AKXKfizNvzjshVhoW4a_liQfrIED0kO-ZdX6j47L9Z8FOuYJsxAJ-ryIGfUn5QlC0bzgQauO7QDhcwO78G46gYKLBtGIQoi38bC80' },
+      { brand: 'MI Croma', title: '43" FHD Smart TV', cat: 'Televisions', price: 24990, img: 'https://lh3.googleusercontent.com/aida/ALJJyrBH9fDdRj_pTJZQZhEziodpL1HmZ0V4oVPnwCWwJ9G6Z7bvwOOzYDuihNOcLe-vIaL1xBU8YOdV6dIpyt2duOd0UkSIzd6rSO5e2MzLFEOttrq6UvExBnVOKTHq5qcBThJjlhrsi5AKXKfizNvzjshVhoW4a_liQfrIED0kO-ZdX6j47L9Z8FOuYJsxAJ-ryIGfUn5QlC0bzgQauO7QDhcwO78G46gYKLBtGIQoi38bC80' },
+      { brand: 'Furniture', title: '3+2 Fabric Sofa Set', cat: 'Furniture', price: 34500, img: 'https://lh3.googleusercontent.com/aida/ALJJyrBRg9-lWwy9fCNagW0B6L5QHZGBFbUqAgEotMn47nY11GcctyThe5JoyJf7koZ4KUpnYFAp23ZmRd0lPfkQPBuU9V6n3lewjMfI3rKPMZz23fJ3qI9FGOO8OsaZpZlBMZLcfzrPen0fICokWNkm1O-Ae2pBYejzK4n-GdBDAZiXK7NaqklEoD5MB-MegpWmqMCzRztj7vbHTX42zNMbGMnjutSaBsIiN1YNJZG7MH40bmTOZSsEPAYmuQy_3-Gd' },
+      { brand: 'Voltas', title: '1.5T Inverter Split AC', cat: 'Air Conditioners', price: 41490, img: 'https://lh3.googleusercontent.com/aida/ALJJyrB0b9vGRkMn-OT_k9CUoavzBMPd0zZb9Nz1PS5uBLBjnmf-X5SMXaDQVCoDNGb085id647BHMBCLPBBZo_GQKaVZ4xwPXWh72CUF5ONspdkSQu8LrEiiiiWyb8tB0sqpV38iKuBqdmbBtnhEPSZZcG9iHnRtVFBDOQcEmoVvn4uCrEfqv3P3C_sjGdPOJYnJvDZ5XUMttNw3ta3I6ttoXFt3SQdTDsNXvAexT2RVtrwlWsa6aoi' },
+      { brand: 'Cellecor', title: '300L Chest Freezer', cat: 'Cooling', price: 23990, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAIqmKo8NHkxxZb2WbtMzwztymauvwERXJ_DoCr5gmw3FZPpHlZGxMFWWI7-yTqnvZTrKhrHdZoY7jbgL_LVbaBDqma-Upnh-zSMNVKi8S_lNmypYJMLH0cNe7shmbkpQP3Vo6LXeI8oFslIArDBA4NiimdbNU4_wFQ5Qt39Do-krmjqma7ZVB5bceeMVgNVX_YSG9Bmvl706RAV_RbhXfIXYf3lXFs2tgpZOrmOnEHj2AhuT1aI6HhcliEN0h5-Q' }
+    ];
+    let tCat = 'All', tQuery = '', tSortMode = 'featured';
+    function renderT() {
+      let list = tItems.filter(p => (tCat === 'All' || p.cat === tCat) && (!tQuery || (p.brand + ' ' + p.title).toLowerCase().includes(tQuery)));
+      if (tSortMode === 'asc') list.sort((a, b) => a.price - b.price);
+      if (tSortMode === 'desc') list.sort((a, b) => b.price - a.price);
+      document.getElementById('t-grid').innerHTML = list.map(p => `
+        <article class="rounded-lg bg-surface border border-outline-variant p-3.5 flex flex-col justify-between gap-3 h-full">
+          <div>
+            <img src="${p.img}" alt="${p.title}" class="w-full h-36 object-cover rounded-DEFAULT mb-2.5" />
+            <span class="font-label text-label-sm text-muted-text uppercase">${p.brand}</span>
+            <a href="../v3-pdp-tablet/V3ProductDetailTablet.html" class="block font-headline text-label-lg text-on-surface mt-0.5">${p.title}</a>
+          </div>
+          <div class="flex flex-col gap-2 pt-2 border-t border-outline-variant">
+            <span class="font-mono text-headline-sm text-on-surface tabular-nums">₹${p.price.toLocaleString('en-IN')}*</span>
+            <button type="button" onclick="tAdd('${p.title}')" class="w-full py-2 rounded-full bg-primary text-on-primary font-label text-label-sm">Add to Cart</button>
+          </div>
+        </article>
+      `).join('');
+    }
+    function tFilter(c) { tCat = c; renderT(); }
+    function tSearch(q) { tQuery = q.toLowerCase(); renderT(); }
+    function tSort(m) { tSortMode = m; renderT(); }
+    let tc = 2;
+    function showToast(m) { const e = document.getElementById('v3-t-toast'); e.textContent = m; e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 2200); }
+    function tAdd(n) { tc++; document.getElementById('v3-t-cart').textContent = tc; showToast('Added ' + n); }
+    renderT();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Product image unavailable">
+  <rect width="800" height="600" fill="#FFF4E5"/>
+  <rect x="40" y="40" width="720" height="520" rx="28" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="352" y="180" width="96" height="96" rx="24" fill="#FF5722"/>
+  <path d="M378 250V206L408 250V206" stroke="#181818" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="424" cy="208" r="6" fill="#181818"/>
+  <text x="400" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700" fill="#181818">Image Unavailable</text>
+  <text x="400" y="366" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#6B7280">NEHA ENTERPRISES · Dedicated photo pending</text>
+  <rect x="290" y="404" width="220" height="36" rx="18" fill="#D4F478"/>
+  <text x="400" y="427" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#181818">NO SUBSTITUTE PHOTO USED</text>
+</svg>

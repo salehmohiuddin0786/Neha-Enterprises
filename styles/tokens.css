@@ -1,0 +1,48 @@
+/* Neha Enterprises V3 — Digital Playground Design Tokens */
+:root {
+  /* Core Brand Palette */
+  --color-electric-orange: #FF5722;
+  --color-on-electric-orange: #181818;
+  --color-soft-lavender: #DCD3FF;
+  --color-on-soft-lavender: #181818;
+  --color-warm-cream: #FFF4E5;
+  --color-on-warm-cream: #181818;
+  --color-deep-charcoal: #181818;
+  --color-on-deep-charcoal: #FFFFFF;
+  --color-fresh-lime: #D4F478;
+  --color-on-fresh-lime: #181818;
+  --color-soft-blue: #DBEAFE;
+  --color-on-soft-blue: #181818;
+
+  /* Neutrals & Surfaces */
+  --color-pure-white: #FFFFFF;
+  --color-muted-text: #6B7280;
+  --color-light-border: #E5E7EB;
+  --color-surface: #FFFFFF;
+  --color-surface-container-low: #FFF4E5;
+  --color-surface-container: #F9FAFB;
+  --color-surface-container-high: #F3F4F6;
+  --color-dark-surface: #181818;
+  --color-dark-surface-container: #242428;
+  --color-dark-outline-variant: #36363C;
+
+  /* Semantic Status */
+  --color-success: #10B981;
+  --color-error: #DC2626;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-default: 16px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --duration-state-change: 200ms;
+  --duration-card-zoom: 320ms;
+  --duration-section-reveal: 500ms;
+  --ease-state-change: ease-out;
+  --ease-card-zoom: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-section-reveal: cubic-bezier(0.2, 0, 0, 1);
+}
