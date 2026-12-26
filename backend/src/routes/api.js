@@ -14,6 +14,16 @@ const {
 const schemas = require("../validators/schemas");
 const auth = require("../controllers/authController");
 const admin = require("../controllers/adminController");
+const multer = require("multer");
+const taxonomy = require("../controllers/taxonomyController");
+const products = require("../controllers/productController");
+const mediaCms = require("../controllers/mediaCmsController");
+const pubCat = require("../controllers/publicCatalogueController");
+const io = require("../controllers/importExportController");
+const { MAX_UPLOAD_BYTES } = require("../services/mediaStorageService");
+
+const uploadImage = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES } });
+const uploadSheet = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
 const router = express.Router();
 const authLimiter = createAuthLimiter(env.isTest ? 25 : env.rateLimit.authMax);
@@ -108,5 +118,73 @@ router.get(
 // ---- Phase 2A RBAC Field/Module Guard Checks ----
 router.get("/admin/access/pricing", requireAdminAuth, requirePermission("pricing", "view"), admin.getPricingAccessCheck);
 router.get("/admin/access/finance", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), admin.getFinanceAccessCheck);
+
+// ============================================================
+// PHASE 2B — PUBLIC CATALOGUE, MEDIA & CMS ROUTES (Allowlisted)
+// ============================================================
+router.get("/categories", pubCat.listPublicCategories);
+router.get("/brands", pubCat.listPublicBrands);
+router.get("/products", pubCat.listPublicProducts);
+router.get("/products/:slug", pubCat.getPublicProductBySlug);
+router.get("/search/suggest", pubCat.searchSuggestions);
+router.get("/cms/home", pubCat.getPublicCmsHome);
+router.get("/media/:id/file", mediaCms.serveMediaFile);
+
+// ============================================================
+// PHASE 2B — ADMIN CATALOGUE, PRICING, MEDIA, IMPORT/EXPORT
+// ============================================================
+router.get("/admin/categories", requireAdminAuth, requirePermission("products", "view"), taxonomy.listCategories);
+router.post("/admin/categories", requireAdminAuth, requirePermission("products", "create"), taxonomy.createCategory);
+router.patch("/admin/categories/:id", requireAdminAuth, requirePermission("products", "edit"), taxonomy.updateCategory);
+router.post("/admin/categories/:id/archive", requireAdminAuth, requirePermission("products", "archive"), taxonomy.archiveCategory);
+
+router.get("/admin/brands", requireAdminAuth, requirePermission("products", "view"), taxonomy.listBrands);
+router.post("/admin/brands", requireAdminAuth, requirePermission("products", "create"), taxonomy.createBrand);
+router.patch("/admin/brands/:id", requireAdminAuth, requirePermission("products", "edit"), taxonomy.updateBrand);
+
+router.get("/admin/attributes", requireAdminAuth, requirePermission("products", "view"), taxonomy.listAttributes);
+router.post("/admin/attributes", requireAdminAuth, requirePermission("products", "create"), taxonomy.createAttribute);
+
+router.get("/admin/products/import-template", requireAdminAuth, requirePermission("products", "export"), io.downloadTemplate);
+router.post("/admin/products/import", requireAdminAuth, requirePermission("products", "create"), uploadSheet.single("file"), io.importProducts);
+router.get("/admin/products/export", requireAdminAuth, requirePermission("products", "export"), io.exportProducts);
+
+router.get("/admin/products", requireAdminAuth, requirePermission("products", "view"), products.listAdminProducts);
+router.post("/admin/products", requireAdminAuth, requirePermission("products", "create"), products.createProduct);
+router.get("/admin/products/:id", requireAdminAuth, requirePermission("products", "view"), products.getAdminProduct);
+router.patch("/admin/products/:id", requireAdminAuth, requirePermission("products", "edit"), products.updateProduct);
+router.post("/admin/products/:id/publish", requireAdminAuth, requirePermission("products", "approve"), products.publishProduct);
+router.post("/admin/products/:id/archive", requireAdminAuth, requirePermission("products", "archive"), products.archiveProduct);
+router.post("/admin/products/:id/restore", requireAdminAuth, requirePermission("products", "edit"), products.restoreProduct);
+router.post("/admin/products/:id/duplicate", requireAdminAuth, requirePermission("products", "create"), products.duplicateProduct);
+router.post("/admin/products/:id/variants", requireAdminAuth, requirePermission("products", "edit"), products.addVariant);
+router.put("/admin/products/:id/pricing", requireAdminAuth, requirePermission("pricing", "edit"), products.updatePricing);
+router.get("/admin/products/:id/price-history", requireAdminAuth, requirePermission("pricing", "view"), products.listPriceHistory);
+router.post("/admin/products/:id/media", requireAdminAuth, requirePermission("products", "edit"), products.attachProductMedia);
+
+// Media Library
+router.get("/admin/media", requireAdminAuth, requirePermission("products", "view"), mediaCms.listMedia);
+router.post("/admin/media/upload", requireAdminAuth, requirePermission("products", "create"), uploadImage.single("file"), mediaCms.uploadMedia);
+router.post("/admin/media/:id/archive", requireAdminAuth, requirePermission("products", "archive"), mediaCms.archiveMedia);
+
+// CMS, Banners, Ads, Offers, Navigation
+router.get("/admin/cms/pages", requireAdminAuth, requirePermission("website", "view"), mediaCms.listCmsPages);
+router.post("/admin/cms/pages", requireAdminAuth, requirePermission("website", "edit"), mediaCms.saveCmsPage);
+router.get("/admin/cms/revisions/:entityType/:entityId", requireAdminAuth, requirePermission("website", "view"), mediaCms.listCmsRevisions);
+router.post("/admin/cms/revisions/:revisionId/restore", requireAdminAuth, requirePermission("website", "edit"), mediaCms.restoreCmsRevision);
+
+router.get("/admin/cms/navigation", requireAdminAuth, requirePermission("website", "view"), mediaCms.listNavigation);
+router.post("/admin/cms/navigation", requireAdminAuth, requirePermission("website", "edit"), mediaCms.createNavigationItem);
+
+router.get("/admin/banners", requireAdminAuth, requirePermission("website", "view"), mediaCms.listBanners);
+router.post("/admin/banners", requireAdminAuth, requirePermission("website", "create"), mediaCms.createBanner);
+router.patch("/admin/banners/:id", requireAdminAuth, requirePermission("website", "edit"), mediaCms.updateBanner);
+
+router.get("/admin/advertisements", requireAdminAuth, requirePermission("website", "view"), mediaCms.listAds);
+router.post("/admin/advertisements", requireAdminAuth, requirePermission("website", "create"), mediaCms.createAd);
+router.patch("/admin/advertisements/:id", requireAdminAuth, requirePermission("website", "edit"), mediaCms.updateAd);
+
+router.get("/admin/offers", requireAdminAuth, requirePermission("website", "view"), mediaCms.listOffers);
+router.post("/admin/offers", requireAdminAuth, requirePermission("website", "create"), mediaCms.createOffer);
 
 module.exports = router;

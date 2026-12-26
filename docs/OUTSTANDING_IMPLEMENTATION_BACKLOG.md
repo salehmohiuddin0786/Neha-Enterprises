@@ -4,7 +4,7 @@ Carried forward transparently from Phase 1G and Phase 2A — no item silently re
 
 | # | Item | Target Phase | Notes |
 | --- | --- | --- | --- |
-| 1 | 53 secondary `/admin/*` screens (`AdminGenericSectionView`) | Phases 2B–2E | Replace preview cards with live REST CRUD as each domain ships. |
+| 1 | 53 secondary `/admin/*` screens (`AdminGenericSectionView`) | Phases 2C–2E | Backend APIs for catalogue/brands/categories/CMS/ads/offers/media/import-export shipped in Phase 2B; UI wiring & remaining domain APIs continue incrementally. |
 | 2 | Full `182 × 7` responsive sweep (beyond 98-cell matrix + 184 desktop checks) | Phase 2F | Staging QA pass. |
 | 3 | Firefox & WebKit/Safari browser engine tests | Phase 2F | Binaries not installed locally. |
 | 4 | Manual screen-reader testing (NVDA, JAWS, VoiceOver, TalkBack) | Phase 2F | Not executed automatically. |
