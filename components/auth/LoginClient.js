@@ -7,6 +7,7 @@ import { Eye, EyeOff, Smartphone, Mail, UserCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SYNTHETIC_DEMO_ACCOUNTS } from "@/lib/accountConstants";
 import { sanitizeNextPath } from "@/services/accountAuthService";
+import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 import { useStore } from "@/hooks/useStore";
 
 export function LoginClient() {
@@ -14,6 +15,7 @@ export function LoginClient() {
   const searchParams = useSearchParams();
   const nextPath = sanitizeNextPath(searchParams.get("next"));
   const { demoLogin, showToast } = useStore();
+  const backendMode = isBackendAuthEnabled();
 
   const [tab, setTab] = useState("email"); // "email" | "mobile" | "otp"
   const [identifier, setIdentifier] = useState("");
@@ -21,20 +23,41 @@ export function LoginClient() {
   const [showPwd, setShowPwd] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!identifier.trim()) {
       setMsg("Enter your mobile number or email address to preview validation.");
       return;
     }
     if (tab !== "otp" && !password) {
-      setMsg("Enter a password preview (never stored or transmitted).");
+      setMsg("Enter your password.");
       return;
     }
+
+    if (backendMode && tab !== "otp") {
+      setSubmitting(true);
+      setMsg(null);
+      try {
+        await apiClient.post("/auth/login", { identifier: identifier.trim(), password });
+        setPassword("");
+        router.push(nextPath);
+      } catch (err) {
+        setPassword("");
+        // NEVER silently fall back to demo authentication when backend fails
+        setMsg(err?.message || "Backend authentication failed.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     setPassword("");
     setMsg(
-      "Live credential login is disabled in Phase 1E (no real passwords accepted or persisted). Use one of the synthetic demo accounts below to explore the portal."
+      tab === "otp" && backendMode
+        ? "SMS/OTP delivery is disabled in Phase 2A. Sign in with email/mobile and password."
+        : "Live credential login is disabled in demo mode (no real passwords accepted or persisted). Use one of the synthetic demo accounts below or enable NEXT_PUBLIC_AUTH_MODE=backend."
     );
   };
 

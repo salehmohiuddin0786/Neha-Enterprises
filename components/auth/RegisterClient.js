@@ -9,8 +9,10 @@ import {
   checkPasswordStrength,
   validateRegistrationInput,
 } from "@/services/accountAuthService";
+import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 
 export function RegisterClient() {
+  const backendMode = isBackendAuthEnabled();
   const [form, setForm] = useState({
     fullName: "",
     mobile: "",
@@ -22,21 +24,42 @@ export function RegisterClient() {
   const [showPwd, setShowPwd] = useState(false);
   const [errors, setErrors] = useState({});
   const [validated, setValidated] = useState(false);
+  const [apiError, setApiError] = useState(null);
 
   const strength = checkPasswordStrength(form.password);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setApiError(null);
     const res = validateRegistrationInput(
       form,
-      SYNTHETIC_DEMO_ACCOUNTS.map((a) => a.email),
-      SYNTHETIC_DEMO_ACCOUNTS.map((a) => a.mobile)
+      backendMode ? [] : SYNTHETIC_DEMO_ACCOUNTS.map((a) => a.email),
+      backendMode ? [] : SYNTHETIC_DEMO_ACCOUNTS.map((a) => a.mobile)
     );
     setErrors(res.errors);
     if (!res.valid) {
       setValidated(false);
       return;
     }
+
+    if (backendMode) {
+      try {
+        await apiClient.post("/auth/register", {
+          fullName: form.fullName,
+          email: form.email,
+          mobile: form.mobile,
+          password: form.password,
+          promoConsent: false,
+        });
+        setForm((p) => ({ ...p, password: "", confirmPassword: "" }));
+        setValidated(true);
+      } catch (err) {
+        setForm((p) => ({ ...p, password: "", confirmPassword: "" }));
+        setApiError(err?.message || "Registration failed.");
+      }
+      return;
+    }
+
     // Never persist or log submitted passwords
     setForm((p) => ({ ...p, password: "", confirmPassword: "" }));
     setValidated(true);
@@ -102,8 +125,9 @@ export function RegisterClient() {
         {errors.termsAccepted && <p className="text-xs text-error">{errors.termsAccepted}</p>}
 
         <button type="submit" className="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90">
-          Validate Registration Preview
+          {backendMode ? "Create Account" : "Validate Registration Preview"}
         </button>
+        {apiError && <p role="alert" className="text-xs text-error">{apiError}</p>}
       </form>
 
       {validated && (

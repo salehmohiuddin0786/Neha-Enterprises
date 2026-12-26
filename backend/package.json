@@ -1,0 +1,39 @@
+{
+  "name": "neha-enterprises-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neha Enterprises Phase 2A Backend Foundation (Express, MySQL, Sequelize, RBAC, Auth, Audit)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "npx sequelize-cli db:migrate",
+    "migrate:undo": "npx sequelize-cli db:migrate:undo",
+    "migrate:status": "npx sequelize-cli db:migrate:status",
+    "seed": "npx sequelize-cli db:seed:all",
+    "bootstrap:owner": "node src/scripts/bootstrapOwner.js",
+    "test": "jest --runInBand --forceExit",
+    "test:migrate": "cross-env NODE_ENV=test npx sequelize-cli db:migrate",
+    "test:seed": "cross-env NODE_ENV=test npx sequelize-cli db:seed:all"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.12.0",
+    "pino": "^9.6.0",
+    "pino-http": "^10.4.0",
+    "sequelize": "^6.37.5",
+    "sequelize-cli": "^6.6.2",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldAlert, UserCheck } from "lucide-react";
 import { SYNTHETIC_ADMIN_USERS, ADMIN_ROLES } from "@/lib/adminConstants";
+import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 import { useAdmin } from "./AdminProvider";
 import { AdminShell } from "./AdminShell";
 
@@ -14,6 +15,9 @@ export function AdminLoginView() {
   const rawNext = searchParams.get("next") || "/admin";
   const nextPath = rawNext.startsWith("/admin") ? rawNext : "/admin";
   const { adminLogin } = useAdmin();
+  const backendMode = isBackendAuthEnabled();
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [msg, setMsg] = useState(null);
 
   return (
@@ -62,16 +66,30 @@ export function AdminLoginView() {
         </div>
 
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            setMsg("Credential login is disabled in Phase 1F demo mode. Use one of the synthetic role buttons above.");
+            if (backendMode) {
+              setMsg(null);
+              try {
+                await apiClient.post("/admin/auth/login", { identifier: identifier.trim(), password }, { csrfContext: "admin" });
+                setPassword("");
+                router.push(nextPath);
+              } catch (err) {
+                setPassword("");
+                // NEVER silently fall back to demo admin auth when backend fails
+                setMsg(err?.message || "Admin backend authentication failed.");
+              }
+              return;
+            }
+            setPassword("");
+            setMsg("Credential login is disabled in demo mode. Use one of the synthetic role buttons above or set NEXT_PUBLIC_AUTH_MODE=backend.");
           }}
           className="mt-5 pt-4 border-t border-outline-variant flex flex-col gap-2.5"
         >
-          <input type="email" placeholder="Staff email (preview only)" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
-          <input type="password" autoComplete="off" placeholder="Password (never stored)" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
+          <input type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="Staff email or mobile" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
+          <input type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (never stored)" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
           <button type="submit" className="py-2.5 rounded-full bg-deep-charcoal text-on-deep-charcoal font-label text-xs">
-            Preview Credential Login
+            {backendMode ? "Sign In (Backend)" : "Preview Credential Login"}
           </button>
           {msg && <p className="text-xs text-muted-text">{msg}</p>}
         </form>
