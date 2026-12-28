@@ -14,7 +14,7 @@ export function AdminLoginView() {
   const searchParams = useSearchParams();
   const rawNext = searchParams.get("next") || "/admin";
   const nextPath = rawNext.startsWith("/admin") ? rawNext : "/admin";
-  const { adminLogin } = useAdmin();
+  const { adminLogin, hydrateBackendAdminSession } = useAdmin();
   const backendMode = isBackendAuthEnabled();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -31,9 +31,11 @@ export function AdminLoginView() {
           </div>
         </div>
 
-        <h1 className="font-display text-headline-lg">Admin Demo Sign In</h1>
+        <h1 className="font-display text-headline-lg">{backendMode ? "Admin Sign In" : "Admin Demo Sign In"}</h1>
         <p className="text-body-sm text-muted-text mt-1">
-          Select a synthetic role identity to inspect permissions. Zero real passwords collected or stored.
+          {backendMode
+            ? "Sign in with your backend staff account. Sessions use HttpOnly cookies and server-enforced RBAC."
+            : "Select a synthetic role identity to inspect permissions. Zero real passwords collected or stored."}
         </p>
 
         <div className="mt-4 rounded-DEFAULT bg-warm-cream border border-primary/40 p-3 flex items-start gap-2 text-xs">
@@ -41,6 +43,7 @@ export function AdminLoginView() {
           <span>Strictly separate from customer login. Frontend role guards are preview UI only — backend APIs must enforce security.</span>
         </div>
 
+        {!backendMode && (
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {SYNTHETIC_ADMIN_USERS.map((u) => {
             const roleLabel = ADMIN_ROLES.find((r) => r.id === u.role)?.short || u.role;
@@ -64,6 +67,7 @@ export function AdminLoginView() {
             );
           })}
         </div>
+        )}
 
         <form
           onSubmit={async (e) => {
@@ -71,7 +75,8 @@ export function AdminLoginView() {
             if (backendMode) {
               setMsg(null);
               try {
-                await apiClient.post("/admin/auth/login", { identifier: identifier.trim(), password }, { csrfContext: "admin" });
+                const res = await apiClient.post("/admin/auth/login", { identifier: identifier.trim(), password }, { csrfContext: "admin" });
+                hydrateBackendAdminSession?.(res?.data);
                 setPassword("");
                 router.push(nextPath);
               } catch (err) {

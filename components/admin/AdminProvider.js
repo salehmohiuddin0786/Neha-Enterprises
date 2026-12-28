@@ -37,6 +37,7 @@ import {
   removeStorageKey,
   writeVersionedStorage,
 } from "@/lib/storage";
+import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 
 export const AdminContext = createContext(null);
 
@@ -83,15 +84,47 @@ export function AdminProvider({ children }) {
   const toastTimer = useRef(null);
   const hydratedRef = useRef(false);
 
+  const hydrateBackendAdminSession = useCallback((payload) => {
+    const u = payload?.user;
+    if (!u || !u.id) return null;
+    const roles = Array.isArray(u.roles) ? u.roles : [];
+    const primaryRole = typeof roles[0] === "string" ? roles[0] : roles[0]?.slug || "administrator";
+    const sess = {
+      adminId: u.id,
+      isBackendSession: true,
+      user: {
+        id: u.id,
+        name: u.fullName || u.name || u.email || "Admin Staff",
+        email: u.email || "",
+        role: primaryRole,
+        department: u.department || "Backend Staff",
+        location: u.location || "All Locations",
+      },
+    };
+    setAdminSession(sess);
+    return sess;
+  }, []);
+
   useEffect(() => {
-    const sess = readVersionedStorage(ADMIN_KEYS.session, {
-      fallback: null,
-      validate: (v) => v && typeof v === "object" && Boolean(v.adminId),
-    });
-    if (sess && !isAdminSessionExpired(sess)) {
-      setAdminSession(sess);
-    } else if (sess) {
-      removeStorageKey(ADMIN_KEYS.session);
+    if (isBackendAuthEnabled()) {
+      apiClient
+        .get("/admin/auth/me", { csrfContext: "admin" })
+        .then((res) => {
+          hydrateBackendAdminSession(res?.data);
+        })
+        .catch(() => {
+          setAdminSession(null);
+        });
+    } else {
+      const sess = readVersionedStorage(ADMIN_KEYS.session, {
+        fallback: null,
+        validate: (v) => v && typeof v === "object" && Boolean(v.adminId),
+      });
+      if (sess && !isAdminSessionExpired(sess)) {
+        setAdminSession(sess);
+      } else if (sess) {
+        removeStorageKey(ADMIN_KEYS.session);
+      }
     }
 
     const ov = readVersionedStorage(ADMIN_KEYS.overrides, { fallback: null });
@@ -168,6 +201,9 @@ export function AdminProvider({ children }) {
   );
 
   const adminLogout = useCallback(() => {
+    if (isBackendAuthEnabled()) {
+      apiClient.post("/admin/auth/logout", {}, { csrfContext: "admin" }).catch(() => {});
+    }
     setAdminSession(null);
     removeStorageKey(ADMIN_KEYS.session);
     notify("Signed out of admin portal");
@@ -419,6 +455,7 @@ export function AdminProvider({ children }) {
     () => ({
       adminSession,
       adminLogin,
+      hydrateBackendAdminSession,
       adminLogout,
       switchAdminRolePreview,
       can,
@@ -455,6 +492,7 @@ export function AdminProvider({ children }) {
     [
       adminSession,
       adminLogin,
+      hydrateBackendAdminSession,
       adminLogout,
       switchAdminRolePreview,
       can,

@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AdminShell } from "./AdminShell";
 import { DataTable } from "./DataTable";
 import { AuditTimeline, FormSection, StatusBadge } from "./AdminPrimitives";
 import { useAdmin } from "./AdminProvider";
 import { useStore } from "@/hooks/useStore";
+import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 import { CATEGORIES, SHOP_BRANDS } from "@/data/categories";
 import { ADMIN_ROLES, ROLE_PERMISSIONS, SYNTHETIC_ADMIN_USERS } from "@/lib/adminConstants";
 import { PC_BUILD_MODES, PC_COMPONENT_SLOTS } from "@/lib/pcBuilderConstants";
@@ -228,15 +231,95 @@ export function AdminSettingsView({ section = "Business Settings" }) {
   );
 }
 
+// Maps generic admin routes directly to live Phase 2B/2C/2D REST endpoints
+const LIVE_ADMIN_ROUTE_MAP = {
+  "/admin/attributes": { endpoint: "/admin/attributes", key: "attributes", cols: [{ key: "name", label: "Attribute" }, { key: "slug", label: "Slug" }, { key: "dataType", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/subcategories": { endpoint: "/admin/categories", key: "categories", cols: [{ key: "name", label: "Name" }, { key: "slug", label: "Slug" }, { key: "status", label: "Status" }] },
+  "/admin/suppliers": { endpoint: "/admin/suppliers", key: "suppliers", cols: [{ key: "code", label: "Code" }, { key: "display_name", label: "Supplier" }, { key: "gstin", label: "GSTIN" }, { key: "status", label: "Status" }] },
+  "/admin/purchases": { endpoint: "/admin/purchase-orders", key: "purchaseOrders", cols: [{ key: "reference", label: "PO Ref" }, { key: "supplier_name", label: "Supplier" }, { key: "warehouse_name", label: "Warehouse" }, { key: "status", label: "Status" }] },
+  "/admin/purchase-orders": { endpoint: "/admin/purchase-orders", key: "purchaseOrders", cols: [{ key: "reference", label: "PO Ref" }, { key: "supplier_name", label: "Supplier" }, { key: "warehouse_name", label: "Warehouse" }, { key: "status", label: "Status" }] },
+  "/admin/inventory/serial-numbers": { endpoint: "/admin/inventory/serials", key: "serials", cols: [{ key: "serialMasked", label: "Serial (Masked)" }, { key: "imei1Masked", label: "IMEI (Masked)" }, { key: "inspectionStatus", label: "Inspection" }, { key: "deviceStatus", label: "Status" }] },
+  "/admin/inventory/stock-count": { endpoint: "/admin/inventory/balances", key: "balances", cols: [{ key: "product_sku", label: "SKU" }, { key: "product_title", label: "Product" }, { key: "physical_qty", label: "Physical" }, { key: "available_qty", label: "Available" }] },
+  "/admin/customers": { endpoint: "/admin/customers", key: "customers", cols: [{ key: "customer_number", label: "Customer #" }, { key: "full_name", label: "Name" }, { key: "customer_type", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/advertisements": { endpoint: "/admin/advertisements", key: "advertisements", cols: [{ key: "campaignName", label: "Campaign" }, { key: "placement", label: "Placement" }, { key: "priority", label: "Priority" }, { key: "status", label: "Status" }] },
+  "/admin/offers": { endpoint: "/admin/offers", key: "offers", cols: [{ key: "code", label: "Code" }, { key: "title", label: "Title" }, { key: "discountType", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/coupons": { endpoint: "/admin/offers", key: "offers", cols: [{ key: "code", label: "Code" }, { key: "title", label: "Title" }, { key: "discountType", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/campaigns": { endpoint: "/admin/advertisements", key: "advertisements", cols: [{ key: "campaignName", label: "Campaign" }, { key: "placement", label: "Placement" }, { key: "status", label: "Status" }] },
+  "/admin/website": { endpoint: "/admin/cms/pages", key: "pages", cols: [{ key: "slug", label: "Slug" }, { key: "title", label: "Title" }, { key: "pageType", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/website/pages": { endpoint: "/admin/cms/pages", key: "pages", cols: [{ key: "slug", label: "Slug" }, { key: "title", label: "Title" }, { key: "pageType", label: "Type" }, { key: "status", label: "Status" }] },
+  "/admin/website/banners": { endpoint: "/admin/banners", key: "banners", cols: [{ key: "title", label: "Title" }, { key: "placement", label: "Placement" }, { key: "status", label: "Status" }] },
+  "/admin/website/navigation": { endpoint: "/admin/cms/navigation", key: "items", cols: [{ key: "location", label: "Location" }, { key: "label", label: "Label" }, { key: "href", label: "Destination" }] },
+  "/admin/website/footer": { endpoint: "/admin/cms/navigation", key: "items", cols: [{ key: "location", label: "Location" }, { key: "label", label: "Label" }, { key: "href", label: "Destination" }] },
+};
+
 export function AdminGenericSectionView({ title, subtitle, description, status = "Preview — Backend Required" }) {
+  const pathname = usePathname();
+  const backendMode = isBackendAuthEnabled();
+  const binding = LIVE_ADMIN_ROUTE_MAP[pathname] || null;
+  const [rows, setRows] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [errMsg, setErrMsg] = useState(null);
+
+  useEffect(() => {
+    if (!backendMode || !binding) return;
+    let active = true;
+    setLoading(true);
+    setErrMsg(null);
+    apiClient
+      .get(binding.endpoint, { csrfContext: "admin" })
+      .then((res) => {
+        if (!active) return;
+        const list = res?.data?.[binding.key];
+        setRows(Array.isArray(list) ? list : []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrMsg(err?.status === 401 ? "Sign in as Admin to load live MySQL records." : err?.status === 403 ? "Access denied by backend RBAC." : (err?.message || "Failed to load records."));
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [backendMode, pathname, binding]);
+
+  if (backendMode && binding) {
+    return (
+      <AdminShell title={title} subtitle={`${subtitle || ""} · Connected to ${binding.endpoint}`}>
+        <FormSection title={`${title} (Live MySQL)`} description={description}>
+          {loading && <p className="text-body-sm text-muted-text py-4">Loading live records from backend…</p>}
+          {!loading && errMsg && (
+            <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm text-on-warm-cream">
+              {errMsg}
+            </div>
+          )}
+          {!loading && !errMsg && rows && rows.length === 0 && (
+            <p className="text-body-sm text-muted-text py-4">No records exist in MySQL yet. Zero fictional data is fabricated.</p>
+          )}
+          {!loading && !errMsg && rows && rows.length > 0 && (
+            <DataTable
+              rows={rows.map((r, i) => ({ id: r.id || String(i), ...r }))}
+              columns={binding.cols.map((c) => ({
+                key: c.key,
+                label: c.label,
+                render: (r) => (c.key === "status" ? <StatusBadge status={r[c.key] || "active"} /> : String(r[c.key] ?? "—")),
+              }))}
+            />
+          )}
+        </FormSection>
+      </AdminShell>
+    );
+  }
+
   return (
     <AdminShell title={title} subtitle={subtitle}>
       <FormSection title={title} description={description}>
         <div className="flex flex-col gap-3 text-body-sm">
           <StatusBadge status="Pending" />
-          <p className="text-muted-text">{status}. Zero fictional commercial records are fabricated to populate this operational screen.</p>
+          <p className="text-muted-text">
+            {backendMode
+              ? "Deferred to Phase 2E backend module or owner workflow approval. Zero fictional records fabricated."
+              : `${status}. Zero fictional commercial records are fabricated to populate this operational screen.`}
+          </p>
           <p className="text-xs text-muted-text">
-            Architecture and service contracts are prepared in <code className="font-mono">services/adminStoreService.js</code> and <code className="font-mono">lib/adminConstants.js</code> for Phase 2 MySQL API hookup.
+            Architecture and service contracts are prepared in <code className="font-mono">services/adminStoreService.js</code> and <code className="font-mono">lib/adminConstants.js</code>.
           </p>
         </div>
       </FormSection>

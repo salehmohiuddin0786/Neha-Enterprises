@@ -22,6 +22,28 @@ const pubCat = require("../controllers/publicCatalogueController");
 const io = require("../controllers/importExportController");
 const inv = require("../controllers/inventoryController");
 const proc = require("../controllers/procurementController");
+const comm = require("../controllers/commerceController");
+const pos = require("../controllers/posReturnsB2bController");
+const { cookieNamesForContext, resolveSession } = require("../services/sessionService");
+const { User } = require("../models");
+
+// Optional customer session resolver for guest+customer shared routes (cart, checkout, PC build)
+async function optionalCustomerAuth(req, _res, next) {
+  try {
+    const { sessionCookie } = cookieNamesForContext("customer");
+    const raw = req.cookies?.[sessionCookie];
+    if (raw) {
+      const session = await resolveSession(raw, "customer");
+      if (session) {
+        const user = await User.findByPk(session.userId);
+        if (user && user.status === "active") req.auth = { context: "customer", session, user };
+      }
+    }
+  } catch {
+    // Treat as guest cleanly
+  }
+  return next();
+}
 const { MAX_UPLOAD_BYTES } = require("../services/mediaStorageService");
 
 const uploadImage = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES } });
@@ -223,5 +245,45 @@ router.post("/admin/purchase-orders", requireAdminAuth, requirePermission("purch
 router.post("/admin/purchase-orders/:id/approve", requireAdminAuth, requirePermission("purchases", "approve"), proc.approvePurchaseOrder);
 router.post("/admin/goods-receipts", requireAdminAuth, requirePermission("purchases", "approve"), proc.postGoodsReceipt);
 router.post("/admin/purchase-returns", requireAdminAuth, requirePermission("purchases", "approve"), proc.postPurchaseReturn);
+
+// ============================================================
+// PHASE 2D — COMMERCE, CART, CHECKOUT, ORDERS, POS, RETURNS, B2B, PC BUILDER
+// ============================================================
+router.get("/delivery/check/:pincode", pos.checkPincodePublic);
+router.get("/cart", optionalCustomerAuth, comm.getCart);
+router.post("/cart/items", optionalCustomerAuth, comm.addCartItem);
+router.post("/cart/coupon", optionalCustomerAuth, comm.applyCartCoupon);
+router.post("/cart/merge", requireCustomerAuth, comm.mergeGuestCart);
+router.post("/checkout", optionalCustomerAuth, comm.checkoutOrder);
+router.post("/webhooks/payments", comm.handlePaymentWebhook);
+router.post("/pc-builds", optionalCustomerAuth, pos.savePcBuild);
+
+// Authenticated customer routes
+router.get("/account/addresses", requireCustomerAuth, comm.listMyAddresses);
+router.post("/account/addresses", requireCustomerAuth, comm.addMyAddress);
+router.get("/account/orders", requireCustomerAuth, comm.listMyOrders);
+router.get("/account/orders/:reference", requireCustomerAuth, comm.getMyOrder);
+router.post("/account/returns", requireCustomerAuth, pos.createReturn);
+
+// Admin Customers, Orders, POS, Fulfillment, Delivery, Returns, Refunds, B2B, Reports
+router.get("/admin/customers", requireAdminAuth, requirePermission("customers", "view"), comm.listCustomers);
+router.post("/admin/customers", requireAdminAuth, requirePermission("customers", "create"), comm.createCustomer);
+router.get("/admin/orders", requireAdminAuth, requirePermission("orders", "view"), comm.listAdminOrders);
+router.post("/admin/orders/:id/status", requireAdminAuth, requirePermission("orders", "edit"), comm.transitionOrderStatus);
+router.post("/admin/orders/:id/fulfill", requireAdminAuth, requirePermission("orders", "approve"), pos.fulfillOrder);
+
+router.post("/admin/pos/sessions", requireAdminAuth, requirePermission("sales", "create"), pos.openPosSession);
+router.post("/admin/pos/sessions/:id/close", requireAdminAuth, requirePermission("sales", "create"), pos.closePosSession);
+router.post("/admin/pos/sales", requireAdminAuth, requirePermission("sales", "create"), pos.completePosSale);
+
+router.post("/admin/delivery/zones", requireAdminAuth, requirePermission("orders", "edit"), pos.upsertDeliveryZone);
+router.post("/admin/returns", requireAdminAuth, requirePermission("returns", "approve"), pos.createReturn);
+router.post("/admin/refunds", requireAdminAuth, requireSensitiveFlag("canApproveRefunds"), pos.createRefund);
+
+router.post("/admin/quotations", requireAdminAuth, requirePermission("b2b", "create"), pos.createQuotation);
+router.post("/admin/quotations/:id/convert", requireAdminAuth, requirePermission("b2b", "approve"), pos.convertQuotationToOrder);
+
+router.get("/admin/reports/sales-summary", requireAdminAuth, requirePermission("reports", "view"), pos.getSalesSummary);
+router.get("/admin/documents", requireAdminAuth, requirePermission("sales", "view"), pos.listCommercialDocuments);
 
 module.exports = router;
