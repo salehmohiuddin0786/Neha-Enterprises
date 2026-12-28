@@ -236,8 +236,8 @@ async function getDashboardSummary(_req, res, next) {
   try {
     const q1 = async (sql) => { const [[r]] = await sequelize.query(sql); return r; };
     const [sales, pendingOrders, products, lowStock, pendingOutbox, pendingRefunds, openClaims, cb] = await Promise.all([
-      q1("SELECT COALESCE(SUM(grand_total_paise),0) AS total FROM orders WHERE status != 'cancelled'"),
-      q1("SELECT COUNT(*) AS cnt FROM orders WHERE status IN ('pending','awaiting_payment','confirmed','processing')"),
+      q1("SELECT COALESCE(SUM(grand_total_paise),0) AS total FROM orders WHERE order_status != 'cancelled'"),
+      q1("SELECT COUNT(*) AS cnt FROM orders WHERE order_status IN ('pending','awaiting_payment','confirmed','processing')"),
       q1("SELECT COUNT(*) AS cnt FROM products WHERE status != 'archived'"),
       q1("SELECT COUNT(*) AS cnt FROM stock_balances WHERE available_qty <= 5"),
       q1("SELECT COUNT(*) AS cnt FROM accounting_event_outbox WHERE status IN ('pending','failed','dead_letter')"),
