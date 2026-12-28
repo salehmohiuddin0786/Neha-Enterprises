@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Package, ShoppingCart, Boxes, Users, IndianRupee, Building2,
@@ -10,14 +10,45 @@ import { AdminShell } from "./AdminShell";
 import { MetricCard, StatusBadge, FormSection } from "./AdminPrimitives";
 import { useAdmin } from "./AdminProvider";
 import { useStore } from "@/hooks/useStore";
+import { isBackendAuthEnabled } from "@/lib/apiClient";
+import { backendFinanceApi } from "@/services/backendFinanceService";
 import { computeProfitAndLoss } from "@/lib/accountingEngine";
 import { formatPaiseINR } from "@/lib/money";
 import { formatINR } from "@/lib/format";
 
 export function AdminDashboardView() {
+  const backendMode = isBackendAuthEnabled();
   const { allAdminProducts, stockBySku, journals, quotations, settings, canSensitive } = useAdmin();
   const { demoOrders, accountSupportTickets, accountBusinessEnquiries, savedPcBuilds } = useStore();
   const [range, setRange] = useState("all");
+  const [liveKpi, setLiveKpi] = useState(null);
+  const [liveErr, setLiveErr] = useState(null);
+
+  useEffect(() => {
+    if (!backendMode) return;
+    backendFinanceApi.getDashboardSummary()
+      .then((r) => setLiveKpi(r?.data || null))
+      .catch((e) => setLiveErr(e?.message || "Failed to load live dashboard KPIs."));
+  }, [backendMode]);
+
+  if (backendMode) {
+    const k = liveKpi || {};
+    return (
+      <AdminShell title="ERP Dashboard" subtitle="Live MySQL commercial & financial metrics — genuine zeros on an empty business database.">
+        {liveErr && <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm mb-4">{liveErr}</div>}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <MetricCard label="Total Sales (Excl. Cancelled)" value={formatPaiseINR(k.totalSalesPaise || 0)} accent="bg-soft-blue" />
+          <MetricCard label="Pending Orders" value={String(k.pendingOrders || 0)} accent="bg-warm-cream" />
+          <MetricCard label="Active Products" value={String(k.totalProducts || 0)} accent="bg-fresh-lime" />
+          <MetricCard label="Low-Stock Items" value={String(k.lowStockItems || 0)} />
+          <MetricCard label="Cash Balance" value={formatPaiseINR(k.cashBalancePaise || 0)} />
+          <MetricCard label="Bank Balance" value={formatPaiseINR(k.bankBalancePaise || 0)} />
+          <MetricCard label="Pending Outbox Events" value={String(k.pendingOutboxEvents || 0)} accent="bg-soft-lavender" />
+          <MetricCard label="Open Warranty Claims" value={String(k.openWarrantyClaims || 0)} />
+        </div>
+      </AdminShell>
+    );
+  }
 
   const activeProducts = allAdminProducts.filter((p) => p.status !== "Archived").length;
   const stockRows = Object.values(stockBySku);

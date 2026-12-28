@@ -1,0 +1,8 @@
+# Neha Enterprises — Phase 2E Implementation Summary
+
+- **Database**: **`111` total tables** (`+22` additive tables), **`7` migrations** (`20261228000600` + `20261228000700` outbox ENUM extension). Pre-2E backup: `scratch/backups/neha_enterprises_dev_pre_2e.sql` (`505,110 B`).
+- **OpenAPI Specification**: **`150` paths** (`+37` new unique paths over Phase 2D's `113`).
+- **Accounting Engine & CoA**: [accountingService.js](file:///g:/Usama/Usama/Neha%20enterpises/backend/src/services/accountingService.js) — 40 structural system accounts, double-entry integer-paise journal engine, reversal vouchers, financial years & period locking.
+- **Reliable Workers**: [workersService.js](file:///g:/Usama/Usama/Neha%20enterpises/backend/src/services/workersService.js) — `FOR UPDATE SKIP LOCKED` accounting outbox consumer (backoff/DLQ/idempotency), stock reservation expiry worker (protects confirmed/paid orders), notification queue worker (external channels stay `disabled_provider`).
+- **Controllers**: [financeController.js](file:///g:/Usama/Usama/Neha%20enterpises/backend/src/controllers/financeController.js) & [reportsWarrantyOpsController.js](file:///g:/Usama/Usama/Neha%20enterpises/backend/src/controllers/reportsWarrantyOpsController.js).
+- **Frontend Closure**: [backendFinanceService.js](file:///g:/Usama/Usama/Neha%20enterpises/services/backendFinanceService.js), live MySQL backend mode in [AdminFinanceView.js](file:///g:/Usama/Usama/Neha%20enterpises/components/admin/AdminFinanceView.js) & [AdminDashboardView.js](file:///g:/Usama/Usama/Neha%20enterpises/components/admin/AdminDashboardView.js), and **`30/53`** live-wired `AdminGenericSectionView` routes (`+13` newly connected).

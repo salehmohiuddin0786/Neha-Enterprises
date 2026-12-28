@@ -24,6 +24,8 @@ const inv = require("../controllers/inventoryController");
 const proc = require("../controllers/procurementController");
 const comm = require("../controllers/commerceController");
 const pos = require("../controllers/posReturnsB2bController");
+const fin = require("../controllers/financeController");
+const rwo = require("../controllers/reportsWarrantyOpsController");
 const { cookieNamesForContext, resolveSession } = require("../services/sessionService");
 const { User } = require("../models");
 
@@ -285,5 +287,77 @@ router.post("/admin/quotations/:id/convert", requireAdminAuth, requirePermission
 
 router.get("/admin/reports/sales-summary", requireAdminAuth, requirePermission("reports", "view"), pos.getSalesSummary);
 router.get("/admin/documents", requireAdminAuth, requirePermission("sales", "view"), pos.listCommercialDocuments);
+
+// ============================================================
+// PHASE 2E — ACCOUNTING, FINANCE, GST, AR/AP, RECON, WORKERS, WARRANTY & OPS
+// ============================================================
+// Chart of Accounts
+router.get("/admin/finance/accounts", requireAdminAuth, requirePermission("finance", "view"), fin.listChartOfAccounts);
+router.post("/admin/finance/accounts/init", requireAdminAuth, requirePermission("finance", "approve"), fin.initStandardCoa);
+router.post("/admin/finance/accounts", requireAdminAuth, requirePermission("finance", "create"), fin.createCoaAccount);
+
+// Financial Years & Periods
+router.get("/admin/finance/periods", requireAdminAuth, requirePermission("finance", "view"), fin.listPeriods);
+router.post("/admin/finance/financial-years", requireAdminAuth, requirePermission("finance", "approve"), fin.createFinancialYear);
+router.patch("/admin/finance/periods/:id/status", requireAdminAuth, requirePermission("finance", "approve"), fin.setPeriodStatus);
+
+// Journals & Reversals
+router.get("/admin/finance/journals", requireAdminAuth, requirePermission("finance", "view"), fin.listJournals);
+router.post("/admin/finance/journals", requireAdminAuth, requirePermission("finance", "create"), fin.createJournal);
+router.post("/admin/finance/journals/:id/reverse", requireAdminAuth, requirePermission("finance", "approve"), fin.reverseJournal);
+
+// Accounting Outbox Worker Admin
+router.get("/admin/finance/outbox", requireAdminAuth, requirePermission("finance", "view"), fin.listOutboxEvents);
+router.post("/admin/finance/outbox/run", requireAdminAuth, requirePermission("finance", "approve"), fin.triggerOutboxWorker);
+router.post("/admin/finance/outbox/:id/retry", requireAdminAuth, requirePermission("finance", "approve"), fin.retryOutboxEvent);
+
+// Cash & Bank Management
+router.get("/admin/finance/cash-bank", requireAdminAuth, requirePermission("finance", "view"), fin.listCashBankAccounts);
+router.post("/admin/finance/cash-bank", requireAdminAuth, requirePermission("finance", "create"), fin.createCashBankAccount);
+router.post("/admin/finance/cash-bank/transfer", requireAdminAuth, requirePermission("finance", "create"), fin.transferCashBank);
+
+// Expenses
+router.get("/admin/finance/expenses", requireAdminAuth, requirePermission("finance", "view"), fin.listExpenses);
+router.post("/admin/finance/expense-categories", requireAdminAuth, requirePermission("finance", "create"), fin.createExpenseCategory);
+router.post("/admin/finance/expenses", requireAdminAuth, requirePermission("finance", "create"), fin.recordExpense);
+router.post("/admin/finance/expenses/:id/reverse", requireAdminAuth, requirePermission("finance", "approve"), fin.reverseExpense);
+
+// AR / AP Party Ledger & Allocations
+router.get("/admin/finance/party-ledger", requireAdminAuth, requirePermission("finance", "view"), fin.listPartyLedger);
+router.post("/admin/finance/party-ledger/allocate", requireAdminAuth, requirePermission("finance", "create"), fin.allocatePartyPayment);
+
+// Bank Reconciliation
+router.post("/admin/finance/bank-recon", requireAdminAuth, requirePermission("finance", "approve"), fin.createBankReconPeriod);
+router.post("/admin/finance/bank-recon/lines/:id/match", requireAdminAuth, requirePermission("finance", "approve"), fin.matchBankLine);
+
+// Financial Statements, GST Working Summary, Reconciliation & Dashboard KPIs
+router.get("/admin/finance/trial-balance", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getTrialBalance);
+router.get("/admin/finance/profit-loss", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getProfitAndLoss);
+router.get("/admin/finance/balance-sheet", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getBalanceSheet);
+router.get("/admin/finance/cash-flow", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getCashFlow);
+router.get("/admin/finance/gst-summary", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getGstWorkingSummary);
+router.post("/admin/finance/hsn-codes", requireAdminAuth, requirePermission("finance", "create"), rwo.upsertHsnCode);
+router.get("/admin/finance/reconciliation", requireAdminAuth, requireSensitiveFlag("canViewFinancialReports"), rwo.getReconciliationReport);
+router.get("/admin/dashboard/summary", requireAdminAuth, requirePermission("dashboard", "view"), rwo.getDashboardSummary);
+
+// Warranty & Service Management
+router.post("/admin/warranties", requireAdminAuth, requirePermission("orders", "edit"), rwo.registerWarranty);
+router.get("/admin/warranty-claims", requireAdminAuth, requirePermission("returns", "view"), rwo.listWarrantyClaims);
+router.post("/admin/warranty-claims", requireAdminAuth, requirePermission("returns", "create"), rwo.createWarrantyClaim);
+router.patch("/admin/warranty-claims/:id", requireAdminAuth, requirePermission("returns", "approve"), rwo.updateWarrantyClaim);
+
+// Workers & Ops Listings (closes remaining generic admin routes)
+router.post("/admin/workers/reservation-expiry/run", requireAdminAuth, requirePermission("inventory", "approve"), rwo.triggerReservationExpiry);
+router.post("/admin/workers/notifications/run", requireAdminAuth, requirePermission("settings", "edit"), rwo.triggerNotificationWorker);
+router.get("/admin/workers/runs", requireAdminAuth, requirePermission("audit", "view"), rwo.listWorkerRuns);
+router.get("/admin/notifications", requireAdminAuth, requirePermission("dashboard", "view"), rwo.listNotifications);
+router.get("/admin/goods-receipts", requireAdminAuth, requirePermission("purchases", "view"), rwo.listGoodsReceipts);
+router.get("/admin/purchase-returns", requireAdminAuth, requirePermission("purchases", "view"), rwo.listPurchaseReturns);
+router.get("/admin/returns", requireAdminAuth, requirePermission("returns", "view"), rwo.listReturns);
+router.get("/admin/refunds", requireAdminAuth, requirePermission("returns", "view"), rwo.listRefunds);
+router.get("/admin/delivery-zones", requireAdminAuth, requirePermission("orders", "view"), rwo.listDeliveryZones);
+router.get("/admin/quotations", requireAdminAuth, requirePermission("b2b", "view"), rwo.listQuotations);
+router.get("/admin/pc-builds", requireAdminAuth, requirePermission("pcBuilder", "view"), rwo.listPcBuildsAdmin);
+router.get("/admin/service-tickets", requireAdminAuth, requirePermission("support", "view"), rwo.listServiceTickets);
 
 module.exports = router;

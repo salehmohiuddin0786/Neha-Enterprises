@@ -250,6 +250,20 @@ const LIVE_ADMIN_ROUTE_MAP = {
   "/admin/website/banners": { endpoint: "/admin/banners", key: "banners", cols: [{ key: "title", label: "Title" }, { key: "placement", label: "Placement" }, { key: "status", label: "Status" }] },
   "/admin/website/navigation": { endpoint: "/admin/cms/navigation", key: "items", cols: [{ key: "location", label: "Location" }, { key: "label", label: "Label" }, { key: "href", label: "Destination" }] },
   "/admin/website/footer": { endpoint: "/admin/cms/navigation", key: "items", cols: [{ key: "location", label: "Location" }, { key: "label", label: "Label" }, { key: "href", label: "Destination" }] },
+  // Phase 2E newly live-wired operational screens
+  "/admin/goods-receipts": { endpoint: "/admin/goods-receipts", key: "goodsReceipts", cols: [{ key: "reference", label: "GRN Ref" }, { key: "status", label: "Status" }, { key: "created_at", label: "Received At" }] },
+  "/admin/purchase-returns": { endpoint: "/admin/purchase-returns", key: "purchaseReturns", cols: [{ key: "reference", label: "PR Ref" }, { key: "status", label: "Status" }, { key: "created_at", label: "Created At" }] },
+  "/admin/returns": { endpoint: "/admin/returns", key: "returns", cols: [{ key: "return_number", label: "Return #" }, { key: "reason", label: "Reason" }, { key: "status", label: "Status" }] },
+  "/admin/refunds": { endpoint: "/admin/refunds", key: "refunds", cols: [{ key: "refund_number", label: "Refund #" }, { key: "amount_paise", label: "Amount (Paise)" }, { key: "status", label: "Status" }] },
+  "/admin/delivery": { endpoint: "/admin/delivery-zones", key: "zones", cols: [{ key: "pincode", label: "PIN" }, { key: "city", label: "City" }, { key: "state", label: "State" }, { key: "status", label: "Status" }] },
+  "/admin/delivery-zones": { endpoint: "/admin/delivery-zones", key: "zones", cols: [{ key: "pincode", label: "PIN" }, { key: "city", label: "City" }, { key: "state", label: "State" }, { key: "status", label: "Status" }] },
+  "/admin/notifications": { endpoint: "/admin/notifications", key: "notifications", cols: [{ key: "channel", label: "Channel" }, { key: "title", label: "Title" }, { key: "delivery_status", label: "Delivery" }] },
+  "/admin/pc-builder/quotations": { endpoint: "/admin/quotations", key: "quotations", cols: [{ key: "quote_number", label: "Quote #" }, { key: "status", label: "Status" }, { key: "grand_total_paise", label: "Total (Paise)" }] },
+  "/admin/pc-builder/presets": { endpoint: "/admin/pc-builds", key: "builds", cols: [{ key: "share_code", label: "Code" }, { key: "name", label: "Build Name" }, { key: "build_mode", label: "Mode" }, { key: "compat_status", label: "Compat" }] },
+  "/admin/warranty-claims": { endpoint: "/admin/warranty-claims", key: "claims", cols: [{ key: "claim_number", label: "Claim #" }, { key: "warranty_number", label: "Warranty #" }, { key: "resolution_type", label: "Resolution" }, { key: "status", label: "Status" }] },
+  "/admin/replacements": { endpoint: "/admin/warranty-claims", key: "claims", cols: [{ key: "claim_number", label: "Claim #" }, { key: "resolution_type", label: "Resolution" }, { key: "status", label: "Status" }] },
+  "/admin/installations": { endpoint: "/admin/service-tickets", key: "tickets", cols: [{ key: "ticket_number", label: "Ticket #" }, { key: "subject", label: "Subject" }, { key: "priority", label: "Priority" }, { key: "status", label: "Status" }] },
+  "/admin/support/categories": { endpoint: "/admin/service-tickets", key: "tickets", cols: [{ key: "category", label: "Category" }, { key: "subject", label: "Subject" }, { key: "status", label: "Status" }] },
 };
 
 export function AdminGenericSectionView({ title, subtitle, description, status = "Preview — Backend Required" }) {

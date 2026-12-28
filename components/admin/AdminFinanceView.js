@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AdminShell } from "./AdminShell";
 import { DataTable } from "./DataTable";
 import { FormSection, MetricCard, PermissionGuard, StatusBadge } from "./AdminPrimitives";
 import { useAdmin } from "./AdminProvider";
+import { isBackendAuthEnabled } from "@/lib/apiClient";
+import { backendFinanceApi } from "@/services/backendFinanceService";
 import { CHART_OF_ACCOUNTS, EXPENSE_CATEGORIES } from "@/lib/adminConstants";
 import { SYNTHETIC_HSN_CODES } from "@/data/adminFixtures";
 import {
@@ -15,14 +17,90 @@ import {
 import { formatPaiseINR } from "@/lib/money";
 
 export function AdminFinanceView({ mode = "overview" }) {
+  const backendMode = isBackendAuthEnabled();
   const { journals, reverseJournal, expenses, addExpense, canSensitive, settings, updateSettings } = useAdmin();
-  const allowed = canSensitive("canViewFinancialReports");
+  const allowed = backendMode ? true : canSensitive("canViewFinancialReports"); // Backend RBAC enforces server-side
+
+  const [liveData, setLiveData] = useState(null);
+  const [liveErr, setLiveErr] = useState(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  const loadLiveFinance = async () => {
+    setLiveLoading(true);
+    setLiveErr(null);
+    try {
+      const [tbR, pnlR, bsR, reconR, coaR, obxR] = await Promise.all([
+        backendFinanceApi.getTrialBalance(),
+        backendFinanceApi.getProfitAndLoss(),
+        backendFinanceApi.getBalanceSheet(),
+        backendFinanceApi.getReconciliation(),
+        backendFinanceApi.listAccounts(),
+        backendFinanceApi.listOutbox(),
+      ]);
+      setLiveData({
+        tb: tbR?.data,
+        pnl: pnlR?.data,
+        bs: bsR?.data,
+        recon: reconR?.data,
+        accounts: coaR?.data?.accounts || [],
+        outbox: obxR?.data?.events || [],
+      });
+    } catch (err) {
+      setLiveErr(err?.message || "Failed to load live financial statements.");
+    } finally {
+      setLiveLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!backendMode) return;
+    loadLiveFinance();
+  }, [backendMode, mode]);
 
   const tb = computeTrialBalance(journals);
   const pnl = computeProfitAndLoss(journals);
   const bs = computeBalanceSheet(journals);
 
   const [expForm, setExpForm] = useState({ category: EXPENSE_CATEGORIES[0], amount: "", reference: "", description: "" });
+
+  if (backendMode) {
+    const lPnl = liveData?.pnl || {};
+    const lBs = liveData?.bs || {};
+    const lTb = liveData?.tb || {};
+    const lRecon = liveData?.recon || {};
+    return (
+      <AdminShell title={`Finance & Accounting (${mode})`} subtitle="Live MySQL double-entry ledger, statements, outbox worker & reconciliation — zero demo fixtures.">
+        {liveLoading && <p className="text-body-sm text-muted-text py-4">Loading live MySQL accounting data…</p>}
+        {liveErr && <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm mb-4">{liveErr}</div>}
+        {!liveLoading && liveData && (
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={async () => { try { setLiveErr(null); await backendFinanceApi.initStandardCoa(); await loadLiveFinance(); } catch (e) { setLiveErr(e?.message || "Failed to initialize CoA."); } }} className="px-4 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal text-xs font-label">Initialize Standard CoA</button>
+              <button type="button" onClick={async () => { try { setLiveErr(null); await backendFinanceApi.runOutbox(); await loadLiveFinance(); } catch (e) { setLiveErr(e?.message || "Failed to run outbox worker."); } }} className="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-label">Run Outbox Worker</button>
+              <button type="button" onClick={loadLiveFinance} className="px-4 py-2 rounded-full border border-outline-variant text-xs font-label">Refresh</button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <MetricCard label="Net Sales (Posted)" value={formatPaiseINR(lPnl.netSalesPaise || 0)} accent="bg-soft-blue" />
+              <MetricCard label="Gross Profit" value={formatPaiseINR(lPnl.grossProfitPaise || 0)} accent="bg-fresh-lime" />
+              <MetricCard label="Net Profit" value={formatPaiseINR(lPnl.netProfitPaise || 0)} accent="bg-soft-lavender" />
+              <MetricCard label="Trial Balance Diff" value={formatPaiseINR(lTb.differencePaise || 0)} sub={lTb.balanced ? "Balanced" : "Check Recon"} accent={lTb.balanced ? "bg-fresh-lime" : "bg-warm-cream"} />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <MetricCard label="Total Assets" value={formatPaiseINR(lBs.assetsPaise || 0)} />
+              <MetricCard label="Liabilities + Equity" value={formatPaiseINR((lBs.liabilitiesPaise || 0) + (lBs.totalEquityPaise || 0))} />
+              <MetricCard label="Reconciliation Checks" value={lRecon.allPassed ? "ALL PASSED" : "ATTENTION"} sub={`${(lRecon.checks || []).filter((c) => c.ok).length}/${(lRecon.checks || []).length} checks ok`} accent={lRecon.allPassed ? "bg-fresh-lime" : "bg-warm-cream"} />
+            </div>
+            <FormSection title={`Chart of Accounts (${liveData.accounts.length})`}>
+              <DataTable rows={liveData.accounts} emptyTitle="No CoA accounts initialized yet" emptyDescription="Click Initialize Standard CoA to create structural accounts with zero opening balances." columns={[{ key: "account_code", label: "Code" }, { key: "name", label: "Account" }, { key: "account_type", label: "Type" }, { key: "normal_balance", label: "Normal" }, { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> }]} />
+            </FormSection>
+            <FormSection title={`Accounting Outbox Queue (${liveData.outbox.length})`}>
+              <DataTable rows={liveData.outbox} emptyTitle="No accounting outbox events yet" columns={[{ key: "event_type", label: "Event" }, { key: "entity_id", label: "Entity" }, { key: "attempts", label: "Attempts" }, { key: "status", label: "Status", render: (r) => <StatusBadge status={r.status} /> }]} />
+            </FormSection>
+          </div>
+        )}
+      </AdminShell>
+    );
+  }
 
   return (
     <AdminShell
