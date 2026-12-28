@@ -20,6 +20,8 @@ const products = require("../controllers/productController");
 const mediaCms = require("../controllers/mediaCmsController");
 const pubCat = require("../controllers/publicCatalogueController");
 const io = require("../controllers/importExportController");
+const inv = require("../controllers/inventoryController");
+const proc = require("../controllers/procurementController");
 const { MAX_UPLOAD_BYTES } = require("../services/mediaStorageService");
 
 const uploadImage = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_BYTES } });
@@ -186,5 +188,40 @@ router.patch("/admin/advertisements/:id", requireAdminAuth, requirePermission("w
 
 router.get("/admin/offers", requireAdminAuth, requirePermission("website", "view"), mediaCms.listOffers);
 router.post("/admin/offers", requireAdminAuth, requirePermission("website", "create"), mediaCms.createOffer);
+
+// ============================================================
+// PHASE 2C — PUBLIC AVAILABILITY & ADMIN INVENTORY/PROCUREMENT
+// ============================================================
+router.get("/products/:slug/availability", inv.getPublicAvailability);
+
+router.get("/admin/locations", requireAdminAuth, requirePermission("inventory", "view"), inv.listLocations);
+router.post("/admin/locations", requireAdminAuth, requirePermission("inventory", "create"), inv.createLocation);
+router.get("/admin/warehouses", requireAdminAuth, requirePermission("inventory", "view"), inv.listWarehouses);
+router.post("/admin/warehouses", requireAdminAuth, requirePermission("inventory", "create"), inv.createWarehouse);
+
+router.get("/admin/inventory/balances", requireAdminAuth, requirePermission("inventory", "view"), inv.listBalances);
+router.get("/admin/inventory/movements", requireAdminAuth, requirePermission("inventory", "view"), inv.listMovements);
+router.get("/admin/inventory/low-stock", requireAdminAuth, requirePermission("inventory", "view"), inv.listLowStock);
+router.get("/admin/inventory/valuation", requireAdminAuth, requirePermission("inventory", "view"), inv.valuationPreview);
+router.post("/admin/inventory/opening-stock", requireAdminAuth, requirePermission("inventory", "approve"), inv.postOpeningStock);
+router.post("/admin/inventory/reservations", requireAdminAuth, requirePermission("inventory", "create"), inv.createReservation);
+router.post("/admin/inventory/reservations/:id/release", requireAdminAuth, requirePermission("inventory", "edit"), inv.releaseReservation);
+router.post("/admin/inventory/transfers", requireAdminAuth, requirePermission("inventory", "create"), inv.createTransfer);
+router.post("/admin/inventory/transfers/:id/dispatch", requireAdminAuth, requirePermission("inventory", "approve"), inv.dispatchTransfer);
+router.post("/admin/inventory/transfers/:id/receive", requireAdminAuth, requirePermission("inventory", "approve"), inv.receiveTransfer);
+router.post("/admin/inventory/adjustments", requireAdminAuth, requirePermission("inventory", "approve"), inv.postAdjustment);
+router.post("/admin/inventory/stock-counts", requireAdminAuth, requirePermission("inventory", "create"), inv.createStockCount);
+
+router.get("/admin/inventory/serials", requireAdminAuth, requirePermission("inventory", "view"), inv.listSerials);
+router.post("/admin/inventory/serials", requireAdminAuth, requirePermission("inventory", "create"), inv.registerSerial);
+router.post("/admin/inventory/serials/:id/inspect", requireAdminAuth, requirePermission("inventory", "approve"), inv.inspectSerial);
+
+router.get("/admin/suppliers", requireAdminAuth, requirePermission("purchases", "view"), proc.listSuppliers);
+router.post("/admin/suppliers", requireAdminAuth, requirePermission("purchases", "create"), proc.createSupplier);
+router.get("/admin/purchase-orders", requireAdminAuth, requirePermission("purchases", "view"), proc.listPurchaseOrders);
+router.post("/admin/purchase-orders", requireAdminAuth, requirePermission("purchases", "create"), proc.createPurchaseOrder);
+router.post("/admin/purchase-orders/:id/approve", requireAdminAuth, requirePermission("purchases", "approve"), proc.approvePurchaseOrder);
+router.post("/admin/goods-receipts", requireAdminAuth, requirePermission("purchases", "approve"), proc.postGoodsReceipt);
+router.post("/admin/purchase-returns", requireAdminAuth, requirePermission("purchases", "approve"), proc.postPurchaseReturn);
 
 module.exports = router;

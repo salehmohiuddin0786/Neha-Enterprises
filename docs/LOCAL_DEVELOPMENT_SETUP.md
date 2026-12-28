@@ -24,3 +24,5 @@ npm run dev
 npm run dev -- -p 3001
 ```
 Backend `.env` is gitignored and already configured locally for `neha_enterprises_dev` (`neha_dev_app`) and `neha_enterprises_test` (`neha_test_app`). Copy `backend/.env.example` on new machines.
+
+> **Same-Site Cookie Tip**: Keep frontend and backend on the **same hostname** (`http://127.0.0.1:3001` ↔ `http://127.0.0.1:5050` OR `http://localhost:3001` ↔ `http://localhost:5050`). Mixing `localhost` with `127.0.0.1` causes Chromium to drop `SameSite=Lax` cookies.

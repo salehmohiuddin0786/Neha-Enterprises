@@ -1,32 +1,23 @@
-# Neha Enterprises — Inventory Reconciliation Report (Phase 1G)
+# Neha Enterprises — Inventory Reconciliation Report (Phase 2C)
 
-**Engine**: `lib/inventoryLedger.js` (`deriveStockBySku`, `postStockMovement`, `createBalancedTransfer`)  
-**Fixtures**: `SYNTHETIC_STOCK_MOVEMENTS` in `data/adminFixtures.js`  
-**Core Invariant**: Stock totals are **always derived** from immutable movement entries — zero duplicated mutable stock counters exist anywhere in the codebase.
+Re-verified against **live MySQL 9.1.0** (`neha_enterprises_test`) inside `backend/tests/phase2c.test.js`!
 
----
+## Mandatory Reconciliation Scenario Results
+| Step | Action | Qty |
+| --- | --- | --- |
+| 1 | Opening stock (Source WH) | `+10` |
+| 2 | PO (`20`) → Approve → Partial GRN (`12`) + GRN (`8`) | `+20` |
+| 3 | Reserve (`5`) → Release (`2`) | Net reserved `3` |
+| 4 | Transfer dispatch (`4`) → Receive at Dest WH (`4`) | Source `-4`, Dest `+4`, In-Transit `0` |
+| 5 | Purchase return (Source WH) | `-3` |
+| 6 | Damage reclassification (Source WH) | Sellable `-2`, Damaged `+2` |
 
-## 1. Movement Types Covered
-`opening`, `purchase_receipt`, `sale`, `reserve`, `release_reserve`, `return_restock`, `damage`, `adjustment_in`, `adjustment_out`, `transfer_out`, `transfer_in`.
-
-Derived balance formula per `(sku, locationId)`:
-- `onHand = opening + purchase_receipt + return_restock + adjustment_in + transfer_in - sale - damage - adjustment_out - transfer_out`
-- `available = onHand - reserved`
-- `inTransit = transfer_out - transfer_in` (per movement trail)
-
-## 2. Phase 1G Reconciliation Test (`tests/phase1g.test.mjs`)
-Executed full lifecycle test against `lib/inventoryLedger.js`:
-1. `opening` (+10) → onHand 10, available 10
-2. `purchase_receipt` (+5, duplicate receipt ID guard verified) → onHand 15, available 15
-3. `reserve` (4) → onHand 15, reserved 4, available 11
-4. `release_reserve` (1) → onHand 15, reserved 3, available 12
-5. `sale` (2) → onHand 13, reserved 3, available 10
-6. `return_restock` (1) → onHand 14, reserved 3, available 11
-7. `damage` (1) → onHand 13, reserved 3, available 10
-8. Balanced `createBalancedTransfer` (3 units: Location A → Location B) → total across both locations preserved (`onHand` unchanged in aggregate, Location A reduced by 3, Location B increased by 3).
-9. Negative-stock guard verified (rejects sale/adjustment exceeding `available`).
-
-## 3. Classification & Backend Readiness
-- **Status**: **PASS** (`36/36` unit suite green).
-- **Single Ledger Guarantee**: Online orders, retail POS, and warehouse transfers share `lib/inventoryLedger.js` — no separate POS stock store exists.
-- **Phase 2 Requirement**: Back with MySQL `stock_movements` (append-only) + `FOR UPDATE` concurrency locks and `idempotency_key` UNIQUE constraints.
+| Final Metric | Expected | Verified MySQL Result | Status |
+| --- | --- | --- | --- |
+| Source Physical Stock | `23` | **`23`** | PASS |
+| Destination Physical Stock | `4` | **`4`** | PASS |
+| Total Physical Stock | `27` | **`27`** | PASS |
+| Total Reserved Stock | `3` | **`3`** | PASS |
+| Total Damaged Stock | `2` | **`2`** | PASS |
+| Total Available Stock | `22` | **`22`** | PASS |
+| Total In-Transit Stock | `0` | **`0`** | PASS |
