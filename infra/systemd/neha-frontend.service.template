@@ -1,0 +1,16 @@
+[Unit]
+Description=Neha Enterprises Frontend (Next.js)
+After=network.target neha-backend.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/neha-enterprises
+EnvironmentFile=/opt/neha-enterprises/.env.production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

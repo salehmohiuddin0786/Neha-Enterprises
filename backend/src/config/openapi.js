@@ -223,6 +223,7 @@ const openapiSpec = {
     "/admin/onboarding/valuation-policy": { post: { summary: "Approve production inventory valuation policy (FIFO / weighted-average)", security: [{ adminCookie: [], csrfHeader: [] }], responses: { 200: { description: "Approved" }, 409: { description: "Locked after posting" } } } },
     "/admin/onboarding/providers": { get: { summary: "Get masked external provider readiness statuses", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
     "/admin/onboarding/import/inspect": { post: { summary: "Read-only Excel/CSV worksheet and header inspector", security: [{ adminCookie: [], csrfHeader: [] }], responses: { 200: { description: "Inspected" } } } },
+    "/admin/system/health": { get: { summary: "Authorized system health, DB, queues, memory and worker runs telemetry", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
   },
 };
 

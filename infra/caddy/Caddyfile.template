@@ -1,0 +1,16 @@
+# Neha Enterprises — Caddy Automatic HTTPS Template (Replace domain placeholder)
+
+REPLACE_WITH_APPROVED_DOMAIN {
+    encode gzip zstd
+
+    @private path /api/v1/* /admin* /account* /checkout* /cart* /login* /register*
+    header @private Cache-Control "no-store, private"
+
+    handle /api/v1/* {
+        reverse_proxy 127.0.0.1:5050
+    }
+
+    handle {
+        reverse_proxy 127.0.0.1:3000
+    }
+}

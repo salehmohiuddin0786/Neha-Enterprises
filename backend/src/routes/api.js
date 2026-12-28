@@ -27,6 +27,7 @@ const pos = require("../controllers/posReturnsB2bController");
 const fin = require("../controllers/financeController");
 const rwo = require("../controllers/reportsWarrantyOpsController");
 const onb = require("../controllers/onboardingController");
+const sysHealth = require("../controllers/systemHealthController");
 const { cookieNamesForContext, resolveSession } = require("../services/sessionService");
 const { User } = require("../models");
 
@@ -370,5 +371,8 @@ router.get("/admin/onboarding/readiness", requireAdminAuth, requirePermission("d
 router.post("/admin/onboarding/valuation-policy", requireAdminAuth, requireSensitiveFlag("canManageRoles"), onb.setValuationPolicy);
 router.get("/admin/onboarding/providers", requireAdminAuth, requirePermission("settings", "view"), onb.getExternalProvidersStatus);
 router.post("/admin/onboarding/import/inspect", requireAdminAuth, requirePermission("products", "create"), uploadSheet.single("file"), onb.inspectSpreadsheet);
+
+// Phase 4F — Authorized System Health Telemetry (Zero Secrets)
+router.get("/admin/system/health", requireAdminAuth, requirePermission("audit", "view"), sysHealth.getSystemHealth);
 
 module.exports = router;

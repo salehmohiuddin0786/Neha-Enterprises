@@ -1,0 +1,16 @@
+[Unit]
+Description=Neha Enterprises Backend API (Express)
+After=network.target mysql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/neha-enterprises/backend
+EnvironmentFile=/opt/neha-enterprises/backend/.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
