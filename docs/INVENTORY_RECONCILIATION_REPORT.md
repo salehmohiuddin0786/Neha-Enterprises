@@ -1,23 +1,10 @@
-# Neha Enterprises — Inventory Reconciliation Report (Phase 2C)
+# Neha Enterprises — Inventory Reconciliation Report (Phase 2F)
 
-Re-verified against **live MySQL 9.1.0** (`neha_enterprises_test`) inside `backend/tests/phase2c.test.js`!
+Verified via [phase2c.test.js](file:///g:/Usama/Usama/Neha%20enterpises/backend/tests/phase2c.test.js) (`5/5` tests PASS, `16.874s` without contention):
 
-## Mandatory Reconciliation Scenario Results
-| Step | Action | Qty |
-| --- | --- | --- |
-| 1 | Opening stock (Source WH) | `+10` |
-| 2 | PO (`20`) → Approve → Partial GRN (`12`) + GRN (`8`) | `+20` |
-| 3 | Reserve (`5`) → Release (`2`) | Net reserved `3` |
-| 4 | Transfer dispatch (`4`) → Receive at Dest WH (`4`) | Source `-4`, Dest `+4`, In-Transit `0` |
-| 5 | Purchase return (Source WH) | `-3` |
-| 6 | Damage reclassification (Source WH) | Sellable `-2`, Damaged `+2` |
-
-| Final Metric | Expected | Verified MySQL Result | Status |
-| --- | --- | --- | --- |
-| Source Physical Stock | `23` | **`23`** | PASS |
-| Destination Physical Stock | `4` | **`4`** | PASS |
-| Total Physical Stock | `27` | **`27`** | PASS |
-| Total Reserved Stock | `3` | **`3`** | PASS |
-| Total Damaged Stock | `2` | **`2`** | PASS |
-| Total Available Stock | `22` | **`22`** | PASS |
-| Total In-Transit Stock | `0` | **`0`** | PASS |
+- **FIFO Valuation**: `12,400 / 9,600` exact match (+ landed cost allocation).
+- **Weighted-Average Valuation**: `13,200 / 8,800` exact match.
+- **IMEI Luhn + AES-256-GCM Round-Trip**: PASS (masked output by default; RBAC reveal enforced).
+- **Mandatory Perpetual Reconciliation Scenario**: `Src: 23`, `Dst: 4`, `Physical: 27`, `Reserved: 3`, `Damaged: 2`, `Available: 22`, `InTransit: 0` — PASS.
+- **Concurrent Reservation Race Protection**: `[201, 409]` — prevents overselling.
+- **Stock Count Variance**: Expected `4`, Counted `5`, Variance `+1` — PASS.

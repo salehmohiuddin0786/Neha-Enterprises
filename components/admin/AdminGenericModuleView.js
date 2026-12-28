@@ -12,6 +12,12 @@ import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 import { CATEGORIES, SHOP_BRANDS } from "@/data/categories";
 import { ADMIN_ROLES, ROLE_PERMISSIONS, SYNTHETIC_ADMIN_USERS } from "@/lib/adminConstants";
 import { PC_BUILD_MODES, PC_COMPONENT_SLOTS } from "@/lib/pcBuilderConstants";
+import {
+  LiveCreateAdvertisementForm,
+  LiveCreatePurchaseOrderForm,
+  LiveCreateQuotationForm,
+  LiveCreateSupplierForm,
+} from "./AdminLiveCreateForms";
 
 export function AdminCategoriesView() {
   return (
@@ -264,18 +270,53 @@ const LIVE_ADMIN_ROUTE_MAP = {
   "/admin/replacements": { endpoint: "/admin/warranty-claims", key: "claims", cols: [{ key: "claim_number", label: "Claim #" }, { key: "resolution_type", label: "Resolution" }, { key: "status", label: "Status" }] },
   "/admin/installations": { endpoint: "/admin/service-tickets", key: "tickets", cols: [{ key: "ticket_number", label: "Ticket #" }, { key: "subject", label: "Subject" }, { key: "priority", label: "Priority" }, { key: "status", label: "Status" }] },
   "/admin/support/categories": { endpoint: "/admin/service-tickets", key: "tickets", cols: [{ key: "category", label: "Category" }, { key: "subject", label: "Subject" }, { key: "status", label: "Status" }] },
+  // Phase 2F remaining list/detail closures
+  "/admin/specifications": { endpoint: "/admin/attributes", key: "attributes", cols: [{ key: "name", label: "Specification" }, { key: "slug", label: "Slug" }, { key: "dataType", label: "Type" }] },
+  "/admin/pc-builder/components": { endpoint: "/admin/products", key: "products", cols: [{ key: "sku", label: "SKU" }, { key: "title", label: "Component" }, { key: "status", label: "Status" }] },
+  "/admin/pc-builder/compatibility": { endpoint: "/admin/pc-builds", key: "builds", cols: [{ key: "share_code", label: "Code" }, { key: "name", label: "Build" }, { key: "compat_status", label: "Compatibility" }] },
+  "/admin/website/homepage": { endpoint: "/admin/cms/pages", key: "pages", cols: [{ key: "slug", label: "Slug" }, { key: "title", label: "Section" }, { key: "status", label: "Status" }] },
+  "/admin/website/sections": { endpoint: "/admin/banners", key: "banners", cols: [{ key: "title", label: "Section Banner" }, { key: "placement", label: "Placement" }, { key: "status", label: "Status" }] },
+};
+
+const LIVE_DETAIL_PREFIXES = [
+  { prefix: "/admin/suppliers/", endpoint: "/admin/suppliers", key: "suppliers", cols: [{ key: "code", label: "Code" }, { key: "display_name", label: "Supplier" }, { key: "legal_name", label: "Legal Name" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/purchases/", endpoint: "/admin/purchase-orders", key: "purchaseOrders", cols: [{ key: "reference", label: "PO Ref" }, { key: "supplier_name", label: "Supplier" }, { key: "grand_total_paise", label: "Total (Paise)" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/quotations/", endpoint: "/admin/quotations", key: "quotations", cols: [{ key: "quote_number", label: "Quote #" }, { key: "grand_total_paise", label: "Total (Paise)" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/customers/", endpoint: "/admin/customers", key: "customers", cols: [{ key: "customer_number", label: "Customer #" }, { key: "full_name", label: "Name" }, { key: "customer_type", label: "Type" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/advertisements/", endpoint: "/admin/advertisements", key: "advertisements", cols: [{ key: "campaignName", label: "Campaign" }, { key: "placement", label: "Placement" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/sales/", endpoint: "/admin/orders", key: "orders", cols: [{ key: "order_number", label: "Order #" }, { key: "grand_total_paise", label: "Total (Paise)" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/staff/", endpoint: "/admin/staff", key: "staff", cols: [{ key: "fullName", label: "Staff" }, { key: "email", label: "Email" }, { key: "status", label: "Status" }] },
+  { prefix: "/admin/support/", endpoint: "/admin/service-tickets", key: "tickets", cols: [{ key: "ticket_number", label: "Ticket #" }, { key: "subject", label: "Subject" }, { key: "status", label: "Status" }] },
+];
+
+const OWNER_CONFIG_ROUTES = {
+  "/admin/staff/new": "Owner security & SMTP invite policy required before enabling live staff creation.",
+  "/admin/customer-groups": "Owner wholesale pricing tier & credit policy approval required.",
+  "/admin/notification-settings": "External SMS/Email/WhatsApp provider credentials required (kept disabled safely).",
+  "/admin/notification-templates": "Owner/legal-approved notification message templates required.",
+  "/admin/shipping-methods": "Owner-approved logistics carrier, rate matrix, and store pickup addresses required.",
+  "/admin/support/templates": "Owner-approved customer support response templates required.",
 };
 
 export function AdminGenericSectionView({ title, subtitle, description, status = "Preview — Backend Required" }) {
   const pathname = usePathname();
   const backendMode = isBackendAuthEnabled();
-  const binding = LIVE_ADMIN_ROUTE_MAP[pathname] || null;
+  const createFormMap = {
+    "/admin/suppliers/new": LiveCreateSupplierForm,
+    "/admin/advertisements/new": LiveCreateAdvertisementForm,
+    "/admin/purchases/new": LiveCreatePurchaseOrderForm,
+    "/admin/quotations/new": LiveCreateQuotationForm,
+  };
+  const CreateFormComp = backendMode ? createFormMap[pathname] : null;
+  const detailMatch = LIVE_DETAIL_PREFIXES.find((d) => pathname?.startsWith(d.prefix) && pathname !== `${d.prefix}new`) || null;
+  const binding = LIVE_ADMIN_ROUTE_MAP[pathname] || detailMatch || null;
+  const ownerConfigMsg = OWNER_CONFIG_ROUTES[pathname] || null;
   const [rows, setRows] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errMsg, setErrMsg] = useState(null);
 
   useEffect(() => {
-    if (!backendMode || !binding) return;
+    if (!backendMode || !binding || CreateFormComp || ownerConfigMsg) return;
     let active = true;
     setLoading(true);
     setErrMsg(null);
@@ -292,7 +333,28 @@ export function AdminGenericSectionView({ title, subtitle, description, status =
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [backendMode, pathname, binding]);
+  }, [backendMode, pathname, binding, CreateFormComp, ownerConfigMsg]);
+
+  if (CreateFormComp) {
+    return (
+      <AdminShell title={title} subtitle={subtitle}>
+        <CreateFormComp />
+      </AdminShell>
+    );
+  }
+
+  if (backendMode && ownerConfigMsg) {
+    return (
+      <AdminShell title={title} subtitle={subtitle}>
+        <FormSection title={`${title} — Configuration Required`} description={description}>
+          <div className="flex flex-col gap-2 text-body-sm">
+            <StatusBadge status="Pending" />
+            <p className="text-muted-text">{ownerConfigMsg} Zero unapproved values or fictional defaults are active.</p>
+          </div>
+        </FormSection>
+      </AdminShell>
+    );
+  }
 
   if (backendMode && binding) {
     return (

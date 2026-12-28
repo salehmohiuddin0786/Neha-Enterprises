@@ -9,12 +9,12 @@ function cookieNamesForContext(context) {
     : { sessionCookie: env.cookies.customerSession, csrfCookie: env.cookies.customerCsrf };
 }
 
-function getCookieBaseOptions(httpOnly) {
+function getCookieBaseOptions(httpOnly, cookiePath = "/api/v1") {
   const opts = {
     httpOnly,
     secure: env.cookies.secure,
     sameSite: env.cookies.sameSite,
-    path: "/api/v1",
+    path: cookiePath,
   };
   if (env.cookies.domain) opts.domain = env.cookies.domain;
   return opts;
@@ -48,14 +48,15 @@ async function createSession({ userId, context, ipAddress = null, userAgent = nu
 function attachSessionCookies(res, context, { rawToken, rawCsrf, expiresAt }) {
   const { sessionCookie, csrfCookie } = cookieNamesForContext(context);
   const maxAge = Math.max(0, expiresAt.getTime() - Date.now());
-  res.cookie(sessionCookie, rawToken, { ...getCookieBaseOptions(true), maxAge });
-  res.cookie(csrfCookie, rawCsrf, { ...getCookieBaseOptions(false), maxAge });
+  // Session cookie stays HttpOnly scoped to /api/v1; readable CSRF double-submit cookie uses path=/ so frontend JS on /admin, /cart, /checkout can send X-CSRF-Token
+  res.cookie(sessionCookie, rawToken, { ...getCookieBaseOptions(true, "/api/v1"), maxAge });
+  res.cookie(csrfCookie, rawCsrf, { ...getCookieBaseOptions(false, "/"), maxAge });
 }
 
 function clearSessionCookies(res, context) {
   const { sessionCookie, csrfCookie } = cookieNamesForContext(context);
-  res.clearCookie(sessionCookie, getCookieBaseOptions(true));
-  res.clearCookie(csrfCookie, getCookieBaseOptions(false));
+  res.clearCookie(sessionCookie, getCookieBaseOptions(true, "/api/v1"));
+  res.clearCookie(csrfCookie, getCookieBaseOptions(false, "/"));
 }
 
 async function resolveSession(rawToken, expectedContext) {

@@ -1,10 +1,10 @@
-# Neha Enterprises — Phase 2E Outstanding Implementation Backlog
+# Neha Enterprises — Phase 2F Outstanding Backlog (Pre-Phase 3)
 
-| # | Item | Target Phase | Notes |
+| # | Item | Classification | Notes |
 | --- | --- | --- | --- |
-| 1 | 23 remaining `AdminGenericSectionView` routes (mostly create/detail sub-forms & owner/external config) | Phase 2F | Reduced from `53 → 36 → 23` across Phases 2D–2E (`30/53` live-wired!). |
-| 2 | Full interactive page-by-page write-form cutover for storefront `/cart`, `/checkout`, `/admin/pos`, and procurement detail forms over existing backend adapters | Phase 2F | All REST APIs + adapters (`backendCatalogueService`, `backendCommerceService`, `backendFinanceService`) are live & tested. |
-| 3 | Official owner/CA configuration: business address, GSTIN, approved HSN/SAC rates, FY/periods, `accounting_config` valuation method (`fifo` vs `weighted_average`), pickup/delivery zones | Owner Pre-Launch | Safely unset/unconfigured. |
-| 4 | Live payment gateway, SMS OTP, Email, WhatsApp, OAuth, courier & bank statement feed integrations | Owner / Launch | Disabled providers honestly preserved. |
-| 5 | Full `182 × 7` responsive sweep, Firefox/WebKit, manual screen readers, physical thermal printers & barcode scanners | Phase 2F | Not available in local headless environment. |
-| 6 | Dependency advisory remediation (`FE: 2`, `BE: 10` — incl. `next@15.5.31` / `postcss`) | Phase 2F | Requires owner-approved upgrade testing plan (no blind breaking upgrades). |
+| 1 | Owner/CA business configuration (legal info, GSTIN, HSN rates, FY/periods, opening balances, `fifo` vs `weighted_average`, locations, delivery zones, policies, real photos) | Blocked by owner configuration | See [OWNER_CONFIGURATION_CHECKLIST.md](file:///g:/Usama/Usama/Neha%20enterpises/docs/OWNER_CONFIGURATION_CHECKLIST.md) |
+| 2 | Live external providers (payment gateway, SMS, email SMTP, WhatsApp, Google OAuth, courier, bank feeds) | Blocked by owner configuration | Safely disabled (`disabled_provider`) |
+| 3 | 6 generic Owner/External-Config admin routes (`/admin/staff/new`, `/admin/customer-groups`, `/admin/notification-settings`, `/admin/notification-templates`, `/admin/shipping-methods`, `/admin/support/templates`) | Blocked by owner configuration | Honest `Configuration Required` UI live |
+| 4 | Breaking dependency upgrades (`next@16.5.3` for `postcss`, `zod@4.6.7`) & upstream `exceljs`/`sequelize` patches | Blocked by security/dependency approval | See [DEPENDENCY_VULNERABILITY_MATRIX.md](file:///g:/Usama/Usama/Neha%20enterpises/docs/DEPENDENCY_VULNERABILITY_MATRIX.md) |
+| 5 | Firefox & WebKit browser engines, manual screen readers (NVDA/JAWS/VoiceOver/TalkBack), physical A4/58mm/80mm printers & barcode scanners | Blocked by hardware / local engine availability | System Chrome E2E verified only |
+| 6 | Populated real-catalogue interactive storefront E2E & dynamic 16-route staging sweep | Ready for Phase 3 onboarding | Dev DB intentionally holds `0` products |
