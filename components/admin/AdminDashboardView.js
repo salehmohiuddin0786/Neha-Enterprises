@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { AdminShell } from "./AdminShell";
 import { MetricCard, StatusBadge, FormSection } from "./AdminPrimitives";
+import { DashboardSkeleton, LoadErrorState } from "@/components/ui/LoadingSystem";
 import { useAdmin } from "./AdminProvider";
 import { useStore } from "@/hooks/useStore";
 import { isBackendAuthEnabled } from "@/lib/apiClient";
@@ -22,30 +23,45 @@ export function AdminDashboardView() {
   const { demoOrders, accountSupportTickets, accountBusinessEnquiries, savedPcBuilds } = useStore();
   const [range, setRange] = useState("all");
   const [liveKpi, setLiveKpi] = useState(null);
+  const [liveLoading, setLiveLoading] = useState(() => backendMode);
   const [liveErr, setLiveErr] = useState(null);
+
+  const loadLiveKpis = () => {
+    setLiveLoading(true);
+    setLiveErr(null);
+    backendFinanceApi.getDashboardSummary()
+      .then((r) => setLiveKpi(r?.data || null))
+      .catch((e) => setLiveErr(e?.message || "Failed to load live dashboard KPIs."))
+      .finally(() => setLiveLoading(false));
+  };
 
   useEffect(() => {
     if (!backendMode) return;
-    backendFinanceApi.getDashboardSummary()
-      .then((r) => setLiveKpi(r?.data || null))
-      .catch((e) => setLiveErr(e?.message || "Failed to load live dashboard KPIs."));
+    loadLiveKpis();
   }, [backendMode]);
 
   if (backendMode) {
     const k = liveKpi || {};
     return (
       <AdminShell title="ERP Dashboard" subtitle="Live MySQL commercial & financial metrics — genuine zeros on an empty business database.">
-        {liveErr && <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm mb-4">{liveErr}</div>}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <MetricCard label="Total Sales (Excl. Cancelled)" value={formatPaiseINR(k.totalSalesPaise || 0)} accent="bg-soft-blue" />
-          <MetricCard label="Pending Orders" value={String(k.pendingOrders || 0)} accent="bg-warm-cream" />
-          <MetricCard label="Active Products" value={String(k.totalProducts || 0)} accent="bg-fresh-lime" />
-          <MetricCard label="Low-Stock Items" value={String(k.lowStockItems || 0)} />
-          <MetricCard label="Cash Balance" value={formatPaiseINR(k.cashBalancePaise || 0)} />
-          <MetricCard label="Bank Balance" value={formatPaiseINR(k.bankBalancePaise || 0)} />
-          <MetricCard label="Pending Outbox Events" value={String(k.pendingOutboxEvents || 0)} accent="bg-soft-lavender" />
-          <MetricCard label="Open Warranty Claims" value={String(k.openWarrantyClaims || 0)} />
-        </div>
+        {liveLoading && !liveKpi && <DashboardSkeleton cardCount={8} />}
+        {liveErr && (
+          <div className="mb-4">
+            <LoadErrorState title="Unable to load live dashboard KPIs" message={liveErr} onRetry={loadLiveKpis} />
+          </div>
+        )}
+        {(!liveLoading || liveKpi) && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <MetricCard label="Total Sales (Excl. Cancelled)" value={formatPaiseINR(k.totalSalesPaise || 0)} accent="bg-soft-blue" />
+            <MetricCard label="Pending Orders" value={String(k.pendingOrders || 0)} accent="bg-warm-cream" />
+            <MetricCard label="Active Products" value={String(k.totalProducts || 0)} accent="bg-fresh-lime" />
+            <MetricCard label="Low-Stock Items" value={String(k.lowStockItems || 0)} />
+            <MetricCard label="Cash Balance" value={formatPaiseINR(k.cashBalancePaise || 0)} />
+            <MetricCard label="Bank Balance" value={formatPaiseINR(k.bankBalancePaise || 0)} />
+            <MetricCard label="Pending Outbox Events" value={String(k.pendingOutboxEvents || 0)} accent="bg-soft-lavender" />
+            <MetricCard label="Open Warranty Claims" value={String(k.openWarrantyClaims || 0)} />
+          </div>
+        )}
       </AdminShell>
     );
   }

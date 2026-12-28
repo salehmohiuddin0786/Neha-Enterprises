@@ -52,6 +52,68 @@
   animation: floatAlt 4.5s ease-in-out infinite;
 }
 
+/* Phase 5.1 — Centralized V3 Loading System keyframes */
+@keyframes nehaLogoReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nehaRingSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nehaIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes nehaSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.neha-logo-reveal {
+  animation: nehaLogoReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.neha-ring-spin {
+  animation: nehaRingSpin 0.9s linear infinite;
+}
+
+.neha-indeterminate-bar {
+  animation: nehaIndeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.neha-skeleton {
+  background: linear-gradient(
+    90deg,
+    #f3f4f6 25%,
+    #e5e7eb 37%,
+    #f3f4f6 63%
+  );
+  background-size: 400% 100%;
+  animation: nehaSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
 /* Hide scrollbars nicely for horizontal mobile strips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -67,8 +129,17 @@
   }
   .animate-float,
   .animate-float-alt,
-  .animate-bounce {
+  .animate-bounce,
+  .neha-logo-reveal,
+  .neha-ring-spin,
+  .neha-indeterminate-bar,
+  .neha-skeleton {
     animation: none !important;
+  }
+  .neha-indeterminate-bar {
+    width: 100% !important;
+    transform: none !important;
+    opacity: 0.7;
   }
 }
 
@@ -81,7 +152,8 @@
   header,
   footer,
   nav[aria-label="Mobile bottom navigation"],
-  #compare-tray {
+  #compare-tray,
+  .neha-no-print {
     display: none !important;
   }
   body {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { LoadingButton } from "@/components/ui/LoadingSystem";
 import { SYNTHETIC_DEMO_ACCOUNTS } from "@/lib/accountConstants";
 import {
   checkPasswordStrength,
@@ -24,6 +25,7 @@ export function RegisterClient() {
   const [showPwd, setShowPwd] = useState(false);
   const [errors, setErrors] = useState({});
   const [validated, setValidated] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
 
   const strength = checkPasswordStrength(form.password);
@@ -43,6 +45,8 @@ export function RegisterClient() {
     }
 
     if (backendMode) {
+      if (submitting) return;
+      setSubmitting(true);
       try {
         await apiClient.post("/auth/register", {
           fullName: form.fullName,
@@ -56,6 +60,8 @@ export function RegisterClient() {
       } catch (err) {
         setForm((p) => ({ ...p, password: "", confirmPassword: "" }));
         setApiError(err?.message || "Registration failed.");
+      } finally {
+        setSubmitting(false);
       }
       return;
     }
@@ -124,9 +130,14 @@ export function RegisterClient() {
         </label>
         {errors.termsAccepted && <p className="text-xs text-error">{errors.termsAccepted}</p>}
 
-        <button type="submit" className="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90">
+        <LoadingButton
+          type="submit"
+          loading={submitting}
+          loadingLabel="Creating account..."
+          className="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90"
+        >
           {backendMode ? "Create Account" : "Validate Registration Preview"}
-        </button>
+        </LoadingButton>
         {apiError && <p role="alert" className="text-xs text-error">{apiError}</p>}
       </form>
 

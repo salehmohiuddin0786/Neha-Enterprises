@@ -9,6 +9,7 @@ import { StoreProvider } from "@/components/providers/StoreProvider";
 import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
 import { Toast } from "@/components/layout/Toast";
 import { ScrollToTopOnRoute } from "@/components/layout/ScrollToTopOnRoute";
+import { InitialBrandSplash, TopNavigationProgressBar } from "@/components/ui/LoadingSystem";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -52,6 +53,8 @@ export default function RootLayout({ children }) {
     >
       <body className="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
         <StoreProvider>
+          <TopNavigationProgressBar />
+          <InitialBrandSplash />
           <ScrollToTopOnRoute />
           <StorefrontChrome>{children}</StorefrontChrome>
           <Toast />

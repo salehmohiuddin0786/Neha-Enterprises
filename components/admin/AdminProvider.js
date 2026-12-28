@@ -70,6 +70,7 @@ const DEFAULT_SETTINGS = {
 
 export function AdminProvider({ children }) {
   const [adminSession, setAdminSession] = useState(null);
+  const [adminAuthLoading, setAdminAuthLoading] = useState(() => isBackendAuthEnabled());
   const [productOverrides, setProductOverrides] = useState({ created: [], patches: {} });
   const [stockMovements, setStockMovements] = useState(SYNTHETIC_STOCK_MOVEMENTS);
   const [journals, setJournals] = useState(SYNTHETIC_JOURNALS);
@@ -107,6 +108,15 @@ export function AdminProvider({ children }) {
 
   useEffect(() => {
     if (isBackendAuthEnabled()) {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        setAdminAuthLoading(false);
+      };
+      // Safety net prevents infinite workspace loader if backend hangs
+      const timeoutId = setTimeout(done, 8000);
+      setAdminAuthLoading(true);
       apiClient
         .get("/admin/auth/me", { csrfContext: "admin" })
         .then((res) => {
@@ -114,8 +124,13 @@ export function AdminProvider({ children }) {
         })
         .catch(() => {
           setAdminSession(null);
+        })
+        .finally(() => {
+          clearTimeout(timeoutId);
+          done();
         });
     } else {
+      setAdminAuthLoading(false);
       const sess = readVersionedStorage(ADMIN_KEYS.session, {
         fallback: null,
         validate: (v) => v && typeof v === "object" && Boolean(v.adminId),
@@ -454,6 +469,7 @@ export function AdminProvider({ children }) {
   const value = useMemo(
     () => ({
       adminSession,
+      adminAuthLoading,
       adminLogin,
       hydrateBackendAdminSession,
       adminLogout,
@@ -491,6 +507,7 @@ export function AdminProvider({ children }) {
     }),
     [
       adminSession,
+      adminAuthLoading,
       adminLogin,
       hydrateBackendAdminSession,
       adminLogout,

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Smartphone, Mail, UserCheck } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { LoadingButton } from "@/components/ui/LoadingSystem";
 import { SYNTHETIC_DEMO_ACCOUNTS } from "@/lib/accountConstants";
 import { sanitizeNextPath } from "@/services/accountAuthService";
 import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
@@ -180,12 +181,14 @@ export function LoginClient() {
           </p>
         )}
 
-        <button
+        <LoadingButton
           type="submit"
+          loading={submitting}
+          loadingLabel="Signing in..."
           className="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90"
         >
-          {tab === "otp" ? "Preview OTP Request" : "Preview Sign In"}
-        </button>
+          {tab === "otp" ? "Preview OTP Request" : backendMode ? "Sign In" : "Preview Sign In"}
+        </LoadingButton>
 
         <button
           type="button"

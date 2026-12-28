@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldAlert, UserCheck } from "lucide-react";
+import { LoadingButton } from "@/components/ui/LoadingSystem";
 import { SYNTHETIC_ADMIN_USERS, ADMIN_ROLES } from "@/lib/adminConstants";
 import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
 import { useAdmin } from "./AdminProvider";
@@ -18,6 +19,7 @@ export function AdminLoginView() {
   const backendMode = isBackendAuthEnabled();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState(null);
 
   return (
@@ -72,7 +74,9 @@ export function AdminLoginView() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+            if (submitting) return;
             if (backendMode) {
+              setSubmitting(true);
               setMsg(null);
               try {
                 const res = await apiClient.post("/admin/auth/login", { identifier: identifier.trim(), password }, { csrfContext: "admin" });
@@ -83,6 +87,8 @@ export function AdminLoginView() {
                 setPassword("");
                 // NEVER silently fall back to demo admin auth when backend fails
                 setMsg(err?.message || "Admin backend authentication failed.");
+              } finally {
+                setSubmitting(false);
               }
               return;
             }
@@ -93,9 +99,14 @@ export function AdminLoginView() {
         >
           <input type="text" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="Staff email or mobile" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
           <input type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (never stored)" className="rounded-DEFAULT border border-outline-variant px-3.5 py-2 text-body-sm" />
-          <button type="submit" className="py-2.5 rounded-full bg-deep-charcoal text-on-deep-charcoal font-label text-xs">
+          <LoadingButton
+            type="submit"
+            loading={submitting}
+            loadingLabel="Signing in..."
+            className="py-2.5 rounded-full bg-deep-charcoal text-on-deep-charcoal font-label text-xs"
+          >
             {backendMode ? "Sign In (Backend)" : "Preview Credential Login"}
-          </button>
+          </LoadingButton>
           {msg && <p className="text-xs text-muted-text">{msg}</p>}
         </form>
 

@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "./AdminShell";
 import { FormSection, StatusBadge } from "./AdminPrimitives";
+import {
+  FormSkeleton,
+  InlineSpinner,
+  LoadErrorState,
+  LoadingButton,
+} from "@/components/ui/LoadingSystem";
 import { isBackendAuthEnabled } from "@/lib/apiClient";
 import { backendOnboardingApi } from "@/services/backendOnboardingService";
 
@@ -16,6 +22,9 @@ export function AdminSetupWizardView() {
   const [draft, setDraft] = useState({});
   const [approved, setApproved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingWizard, setLoadingWizard] = useState(() => backendMode);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [inspectingFile, setInspectingFile] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState(null);
   const [valMethod, setValMethod] = useState("");
@@ -23,6 +32,8 @@ export function AdminSetupWizardView() {
   const [inspectRes, setInspectRes] = useState(null);
 
   const loadWizard = () => {
+    setLoadingWizard(true);
+    setErr(null);
     backendOnboardingApi.getWizardState()
       .then((res) => {
         const list = res?.data?.stages || [];
@@ -30,7 +41,8 @@ export function AdminSetupWizardView() {
         const cur = list.find((s) => s.key === activeKey);
         if (cur) setDraft(cur.data || {});
       })
-      .catch((e) => setErr(e?.message || "Super Admin access required for Business Setup Wizard."));
+      .catch((e) => setErr(e?.message || "Super Admin access required for Business Setup Wizard."))
+      .finally(() => setLoadingWizard(false));
   };
 
   useEffect(() => {
@@ -91,7 +103,12 @@ export function AdminSetupWizardView() {
         <Link href="/admin/readiness" className="px-3 py-1.5 rounded-full text-xs font-label bg-primary text-on-primary">View Readiness →</Link>
       </div>
 
-      {err && <div role="alert" className="mb-4 rounded-DEFAULT bg-warm-cream border border-error/40 p-3 text-body-sm">{err}</div>}
+      {loadingWizard && stages.length === 0 && <FormSkeleton fields={6} />}
+      {err && (
+        <div className="mb-4">
+          <LoadErrorState title="Setup wizard error" message={err} onRetry={loadWizard} />
+        </div>
+      )}
       {msg && <div role="status" className="mb-4 rounded-DEFAULT bg-fresh-lime/30 p-3 text-body-sm">{msg}</div>}
 
       {curStage && (
@@ -145,9 +162,14 @@ export function AdminSetupWizardView() {
               Explicit owner/CA approval recorded for this stage
             </label>
             <div className="sm:col-span-2">
-              <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label disabled:opacity-60">
-                {saving ? "Saving…" : "Save Stage Progress"}
-              </button>
+              <LoadingButton
+                type="submit"
+                loading={saving}
+                loadingLabel="Saving stage..."
+                className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label"
+              >
+                Save Stage Progress
+              </LoadingButton>
             </div>
           </form>
         </FormSection>
@@ -162,22 +184,53 @@ export function AdminSetupWizardView() {
               <option value="weighted_average">Weighted Average Cost</option>
             </select>
             <label className="flex items-center gap-2 text-xs font-label"><input type="checkbox" checked={caAck} onChange={(e) => setCaAck(e.target.checked)} /> Confirmed by Owner / Chartered Accountant</label>
-            <button type="button" disabled={!valMethod || !caAck} onClick={async () => { try { await backendOnboardingApi.setValuationPolicy(valMethod, caAck); setMsg(`Approved valuation policy: ${valMethod}`); } catch (e) { setErr(e?.message || "Failed to save policy."); } }} className="self-start px-5 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal text-xs font-label disabled:opacity-50">
+            <LoadingButton
+              loading={savingPolicy}
+              loadingLabel="Recording policy..."
+              disabled={!valMethod || !caAck}
+              onClick={async () => {
+                if (savingPolicy) return;
+                setSavingPolicy(true);
+                try {
+                  setErr(null);
+                  await backendOnboardingApi.setValuationPolicy(valMethod, caAck);
+                  setMsg(`Approved valuation policy: ${valMethod}`);
+                } catch (e) {
+                  setErr(e?.message || "Failed to save policy.");
+                } finally {
+                  setSavingPolicy(false);
+                }
+              }}
+              className="self-start px-5 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal text-xs font-label"
+            >
               Record Approved Policy
-            </button>
+            </LoadingButton>
           </div>
         </FormSection>
 
         <FormSection title="Read-Only Excel / CSV Inspector" description="Inspect worksheets, headers, and sample rows WITHOUT modifying MySQL. Real import requires explicit column mapping & Super Admin approval.">
-          <input type="file" accept=".xlsx,.csv" onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            try {
-              setErr(null);
-              const r = await backendOnboardingApi.inspectSpreadsheet(f);
-              setInspectRes(r?.data || null);
-            } catch (e2) { setErr(e2?.message || "Inspection failed."); }
-          }} className="text-xs" />
+          <div className="flex items-center gap-3 flex-wrap">
+            <input type="file" accept=".xlsx,.csv" disabled={inspectingFile} onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              setInspectingFile(true);
+              try {
+                setErr(null);
+                const r = await backendOnboardingApi.inspectSpreadsheet(f);
+                setInspectRes(r?.data || null);
+              } catch (e2) {
+                setErr(e2?.message || "Inspection failed.");
+              } finally {
+                setInspectingFile(false);
+              }
+            }} className="text-xs" />
+            {inspectingFile && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-text font-label">
+                <InlineSpinner size="sm" />
+                Inspecting file...
+              </span>
+            )}
+          </div>
           {inspectRes && (
             <div className="mt-3 text-xs flex flex-col gap-1.5">
               <StatusBadge status="Draft" />

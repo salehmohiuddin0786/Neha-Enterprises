@@ -12,6 +12,7 @@ import {
   Plus, ExternalLink, Search, PanelLeftClose, PanelLeftOpen, Lock,
 } from "lucide-react";
 import { ADMIN_NAV_GROUPS, ADMIN_ROLES } from "@/lib/adminConstants";
+import { BrandedLoadingScreen } from "@/components/ui/LoadingSystem";
 import { useAdmin } from "./AdminProvider";
 
 const ICONS = {
@@ -25,7 +26,7 @@ const ICONS = {
 export function AdminShell({ title, subtitle, actions, children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { adminSession, adminLogout, switchAdminRolePreview, auditLogs, adminToast } = useAdmin();
+  const { adminSession, adminAuthLoading, adminLogout, switchAdminRolePreview, auditLogs, adminToast } = useAdmin();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -34,6 +35,11 @@ export function AdminShell({ title, subtitle, actions, children }) {
   );
   const [quickOpen, setQuickOpen] = useState(false);
   const [globalQ, setGlobalQ] = useState("");
+
+  // Show branded V3 workspace loader during initial admin auth hydration
+  if (adminAuthLoading) {
+    return <BrandedLoadingScreen message="Preparing your workspace..." />;
+  }
 
   // Separate Admin Demo Guard
   if (!adminSession) {

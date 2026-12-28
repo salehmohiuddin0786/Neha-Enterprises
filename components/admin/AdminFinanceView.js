@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminShell } from "./AdminShell";
 import { DataTable } from "./DataTable";
 import { FormSection, MetricCard, PermissionGuard, StatusBadge } from "./AdminPrimitives";
+import { LoadErrorState, LoadingButton, ReportSkeleton } from "@/components/ui/LoadingSystem";
 import { useAdmin } from "./AdminProvider";
 import { isBackendAuthEnabled } from "@/lib/apiClient";
 import { backendFinanceApi } from "@/services/backendFinanceService";
@@ -23,7 +24,8 @@ export function AdminFinanceView({ mode = "overview" }) {
 
   const [liveData, setLiveData] = useState(null);
   const [liveErr, setLiveErr] = useState(null);
-  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveLoading, setLiveLoading] = useState(() => backendMode);
+  const [busyAction, setBusyAction] = useState(null);
 
   const loadLiveFinance = async () => {
     setLiveLoading(true);
@@ -70,14 +72,66 @@ export function AdminFinanceView({ mode = "overview" }) {
     const lRecon = liveData?.recon || {};
     return (
       <AdminShell title={`Finance & Accounting (${mode})`} subtitle="Live MySQL double-entry ledger, statements, outbox worker & reconciliation — zero demo fixtures.">
-        {liveLoading && <p className="text-body-sm text-muted-text py-4">Loading live MySQL accounting data…</p>}
-        {liveErr && <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm mb-4">{liveErr}</div>}
-        {!liveLoading && liveData && (
+        {liveLoading && !liveData && <ReportSkeleton />}
+        {liveErr && (
+          <div className="mb-4">
+            <LoadErrorState title="Unable to load live financial statements" message={liveErr} onRetry={loadLiveFinance} />
+          </div>
+        )}
+        {liveData && (
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={async () => { try { setLiveErr(null); await backendFinanceApi.initStandardCoa(); await loadLiveFinance(); } catch (e) { setLiveErr(e?.message || "Failed to initialize CoA."); } }} className="px-4 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal text-xs font-label">Initialize Standard CoA</button>
-              <button type="button" onClick={async () => { try { setLiveErr(null); await backendFinanceApi.runOutbox(); await loadLiveFinance(); } catch (e) { setLiveErr(e?.message || "Failed to run outbox worker."); } }} className="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-label">Run Outbox Worker</button>
-              <button type="button" onClick={loadLiveFinance} className="px-4 py-2 rounded-full border border-outline-variant text-xs font-label">Refresh</button>
+              <LoadingButton
+                loading={busyAction === "init-coa"}
+                loadingLabel="Initializing..."
+                disabled={Boolean(busyAction) || liveLoading}
+                onClick={async () => {
+                  if (busyAction) return;
+                  setBusyAction("init-coa");
+                  try {
+                    setLiveErr(null);
+                    await backendFinanceApi.initStandardCoa();
+                    await loadLiveFinance();
+                  } catch (e) {
+                    setLiveErr(e?.message || "Failed to initialize CoA.");
+                  } finally {
+                    setBusyAction(null);
+                  }
+                }}
+                className="px-4 py-2 rounded-full bg-deep-charcoal text-on-deep-charcoal text-xs font-label"
+              >
+                Initialize Standard CoA
+              </LoadingButton>
+              <LoadingButton
+                loading={busyAction === "run-outbox"}
+                loadingLabel="Processing..."
+                disabled={Boolean(busyAction) || liveLoading}
+                onClick={async () => {
+                  if (busyAction) return;
+                  setBusyAction("run-outbox");
+                  try {
+                    setLiveErr(null);
+                    await backendFinanceApi.runOutbox();
+                    await loadLiveFinance();
+                  } catch (e) {
+                    setLiveErr(e?.message || "Failed to run outbox worker.");
+                  } finally {
+                    setBusyAction(null);
+                  }
+                }}
+                className="px-4 py-2 rounded-full bg-primary text-on-primary text-xs font-label"
+              >
+                Run Outbox Worker
+              </LoadingButton>
+              <LoadingButton
+                loading={liveLoading}
+                loadingLabel="Refreshing..."
+                disabled={Boolean(busyAction)}
+                onClick={loadLiveFinance}
+                className="px-4 py-2 rounded-full border border-outline-variant text-xs font-label"
+              >
+                Refresh
+              </LoadingButton>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
               <MetricCard label="Net Sales (Posted)" value={formatPaiseINR(lPnl.netSalesPaise || 0)} accent="bg-soft-blue" />

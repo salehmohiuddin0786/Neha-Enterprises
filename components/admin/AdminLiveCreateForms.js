@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/lib/apiClient";
+import { LoadingButton } from "@/components/ui/LoadingSystem";
 import { FormSection, StatusBadge } from "./AdminPrimitives";
 
 function Field({ label, children }) {
@@ -53,9 +54,9 @@ export function LiveCreateSupplierForm() {
         <Field label="GSTIN (optional)"><input className={INPUT_CLS} value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value.toUpperCase() })} placeholder="27AABCU9603R1ZM" /></Field>
         <Field label="Payment Terms"><input className={INPUT_CLS} value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} placeholder="Net 30" /></Field>
         <div className="sm:col-span-2 flex flex-wrap gap-2 pt-1">
-          <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label disabled:opacity-60">
-            {saving ? "Saving…" : "Save Supplier"}
-          </button>
+          <LoadingButton type="submit" loading={saving} loadingLabel="Saving supplier..." className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label">
+            Save Supplier
+          </LoadingButton>
           <Link href="/admin/suppliers" className="px-5 py-2.5 rounded-full border border-outline-variant text-xs font-label">Back to Suppliers</Link>
         </div>
       </form>
@@ -106,7 +107,9 @@ export function LiveCreateAdvertisementForm() {
         <Field label="Priority"><input type="number" min={1} className={INPUT_CLS} value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} /></Field>
         <Field label="Destination URL"><input className={INPUT_CLS} value={form.destinationUrl} onChange={(e) => setForm({ ...form, destinationUrl: e.target.value })} placeholder="/shop" /></Field>
         <div className="sm:col-span-2 flex flex-wrap gap-2">
-          <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label disabled:opacity-60">{saving ? "Saving…" : "Create Campaign"}</button>
+          <LoadingButton type="submit" loading={saving} loadingLabel="Creating campaign..." className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label">
+            Create Campaign
+          </LoadingButton>
           <Link href="/admin/advertisements" className="px-5 py-2.5 rounded-full border border-outline-variant text-xs font-label">Back to Advertisements</Link>
         </div>
       </form>
@@ -180,7 +183,9 @@ export function LiveCreatePurchaseOrderForm() {
         <Field label="Ordered Qty *"><input required type="number" min={1} className={INPUT_CLS} value={form.orderedQty} onChange={(e) => setForm({ ...form, orderedQty: e.target.value })} /></Field>
         <Field label="Unit Cost (Paise) *"><input required type="number" min={0} className={INPUT_CLS} value={form.unitCostPaise} onChange={(e) => setForm({ ...form, unitCostPaise: e.target.value })} /></Field>
         <div className="sm:col-span-2 flex flex-wrap gap-2">
-          <button type="submit" disabled={saving || !refs.suppliers.length || !refs.warehouses.length || !refs.products.length} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label disabled:opacity-50">{saving ? "Saving…" : "Create Draft PO"}</button>
+          <LoadingButton type="submit" loading={saving} loadingLabel="Creating PO..." disabled={!refs.suppliers.length || !refs.warehouses.length || !refs.products.length} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label">
+            Create Draft PO
+          </LoadingButton>
           <Link href="/admin/purchases" className="px-5 py-2.5 rounded-full border border-outline-variant text-xs font-label">Back to Purchases</Link>
         </div>
       </form>
@@ -238,7 +243,9 @@ export function LiveCreateQuotationForm() {
         <Field label="Quantity *"><input required type="number" min={1} className={INPUT_CLS} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></Field>
         <Field label="Valid Until"><input type="date" className={INPUT_CLS} value={form.validUntil} onChange={(e) => setForm({ ...form, validUntil: e.target.value })} /></Field>
         <div className="sm:col-span-2 flex flex-wrap gap-2">
-          <button type="submit" disabled={saving || !products.length} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label disabled:opacity-50">{saving ? "Saving…" : "Create Quotation"}</button>
+          <LoadingButton type="submit" loading={saving} loadingLabel="Creating quote..." disabled={!products.length} className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-label">
+            Create Quotation
+          </LoadingButton>
           <Link href="/admin/pc-builder/quotations" className="px-5 py-2.5 rounded-full border border-outline-variant text-xs font-label">Back to Quotations</Link>
         </div>
       </form>

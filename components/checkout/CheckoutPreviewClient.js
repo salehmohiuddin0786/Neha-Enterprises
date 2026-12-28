@@ -20,6 +20,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useStore } from "@/hooks/useStore";
+import { LoadingButton } from "@/components/ui/LoadingSystem";
 import { calculateOrderBreakdown } from "@/lib/orderCalculationEngine";
 import { formatPaiseINR } from "@/lib/money";
 import {
@@ -823,15 +824,15 @@ export function CheckoutPreviewClient() {
                 Continue <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
-              <button
-                type="button"
+              <LoadingButton
                 data-testid="place-demo-order"
-                disabled={submitting}
+                loading={submitting}
+                loadingLabel="Creating Demo Order..."
                 onClick={handlePlaceDemoOrder}
-                className="px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90 disabled:opacity-50"
+                className="px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary/90"
               >
-                {submitting ? "Creating Demo Order..." : "Place Demo Order"}
-              </button>
+                Place Demo Order
+              </LoadingButton>
             )}
           </div>
         </div>

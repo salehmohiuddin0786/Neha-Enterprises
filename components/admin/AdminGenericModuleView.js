@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AdminShell } from "./AdminShell";
 import { DataTable } from "./DataTable";
 import { AuditTimeline, FormSection, StatusBadge } from "./AdminPrimitives";
+import { LoadErrorState, TableSkeleton } from "@/components/ui/LoadingSystem";
 import { useAdmin } from "./AdminProvider";
 import { useStore } from "@/hooks/useStore";
 import { apiClient, isBackendAuthEnabled } from "@/lib/apiClient";
@@ -314,6 +315,7 @@ export function AdminGenericSectionView({ title, subtitle, description, status =
   const [rows, setRows] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errMsg, setErrMsg] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!backendMode || !binding || CreateFormComp || ownerConfigMsg) return;
@@ -333,7 +335,7 @@ export function AdminGenericSectionView({ title, subtitle, description, status =
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [backendMode, pathname, binding, CreateFormComp, ownerConfigMsg]);
+  }, [backendMode, pathname, binding, CreateFormComp, ownerConfigMsg, reloadKey]);
 
   if (CreateFormComp) {
     return (
@@ -360,11 +362,13 @@ export function AdminGenericSectionView({ title, subtitle, description, status =
     return (
       <AdminShell title={title} subtitle={`${subtitle || ""} · Connected to ${binding.endpoint}`}>
         <FormSection title={`${title} (Live MySQL)`} description={description}>
-          {loading && <p className="text-body-sm text-muted-text py-4">Loading live records from backend…</p>}
+          {loading && <TableSkeleton rows={5} columns={Math.max(3, binding.cols.length)} />}
           {!loading && errMsg && (
-            <div role="alert" className="rounded-DEFAULT bg-warm-cream border border-error/40 p-4 text-body-sm text-on-warm-cream">
-              {errMsg}
-            </div>
+            <LoadErrorState
+              title="Unable to load live records"
+              message={errMsg}
+              onRetry={() => setReloadKey((k) => k + 1)}
+            />
           )}
           {!loading && !errMsg && rows && rows.length === 0 && (
             <p className="text-body-sm text-muted-text py-4">No records exist in MySQL yet. Zero fictional data is fabricated.</p>

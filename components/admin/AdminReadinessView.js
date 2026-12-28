@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "./AdminShell";
 import { FormSection, MetricCard, StatusBadge } from "./AdminPrimitives";
+import { DashboardSkeleton, LoadErrorState } from "@/components/ui/LoadingSystem";
 import { isBackendAuthEnabled } from "@/lib/apiClient";
 import { backendOnboardingApi } from "@/services/backendOnboardingService";
 
@@ -11,17 +12,25 @@ export function AdminReadinessView() {
   const backendMode = isBackendAuthEnabled();
   const [data, setData] = useState(null);
   const [providers, setProviders] = useState([]);
+  const [loading, setLoading] = useState(() => backendMode);
   const [err, setErr] = useState(null);
 
-  useEffect(() => {
-    if (!backendMode) return;
+  const loadReadiness = () => {
+    setLoading(true);
+    setErr(null);
     Promise.all([
       backendOnboardingApi.getReadiness(),
       backendOnboardingApi.getProviders(),
     ]).then(([r, p]) => {
       setData(r?.data || null);
       setProviders(p?.data?.providers || []);
-    }).catch((e) => setErr(e?.message || "Failed to load readiness status."));
+    }).catch((e) => setErr(e?.message || "Failed to load readiness status."))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    if (!backendMode) return;
+    loadReadiness();
   }, [backendMode]);
 
   if (!backendMode) {
@@ -36,7 +45,12 @@ export function AdminReadinessView() {
 
   return (
     <AdminShell title="Business Readiness Dashboard" subtitle="18 live MySQL launch gates — zero arbitrary completion percentages.">
-      {err && <div role="alert" className="mb-4 rounded-DEFAULT bg-warm-cream border border-error/40 p-3 text-body-sm">{err}</div>}
+      {loading && !data && <DashboardSkeleton cardCount={3} />}
+      {err && (
+        <div className="mb-4">
+          <LoadErrorState title="Unable to load readiness status" message={err} onRetry={loadReadiness} />
+        </div>
+      )}
       {data && (
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
