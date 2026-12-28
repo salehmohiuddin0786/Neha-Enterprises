@@ -217,6 +217,12 @@ const openapiSpec = {
     "/admin/quotations": { get: { summary: "List B2B/PC quotations", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
     "/admin/pc-builds": { get: { summary: "List saved PC builds", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
     "/admin/service-tickets": { get: { summary: "List electronics service/support tickets", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
+    "/admin/onboarding/wizard": { get: { summary: "Get 10-stage Super Admin Business Setup Wizard state", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
+    "/admin/onboarding/wizard/{stageKey}": { post: { summary: "Save Business Setup Wizard stage progress", security: [{ adminCookie: [], csrfHeader: [] }], responses: { 200: { description: "Saved" } } } },
+    "/admin/onboarding/readiness": { get: { summary: "Compute real 18-domain Business Readiness status from MySQL", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
+    "/admin/onboarding/valuation-policy": { post: { summary: "Approve production inventory valuation policy (FIFO / weighted-average)", security: [{ adminCookie: [], csrfHeader: [] }], responses: { 200: { description: "Approved" }, 409: { description: "Locked after posting" } } } },
+    "/admin/onboarding/providers": { get: { summary: "Get masked external provider readiness statuses", security: [{ adminCookie: [] }], responses: { 200: { description: "OK" } } } },
+    "/admin/onboarding/import/inspect": { post: { summary: "Read-only Excel/CSV worksheet and header inspector", security: [{ adminCookie: [], csrfHeader: [] }], responses: { 200: { description: "Inspected" } } } },
   },
 };
 

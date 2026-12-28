@@ -26,6 +26,7 @@ const comm = require("../controllers/commerceController");
 const pos = require("../controllers/posReturnsB2bController");
 const fin = require("../controllers/financeController");
 const rwo = require("../controllers/reportsWarrantyOpsController");
+const onb = require("../controllers/onboardingController");
 const { cookieNamesForContext, resolveSession } = require("../services/sessionService");
 const { User } = require("../models");
 
@@ -359,5 +360,15 @@ router.get("/admin/delivery-zones", requireAdminAuth, requirePermission("orders"
 router.get("/admin/quotations", requireAdminAuth, requirePermission("b2b", "view"), rwo.listQuotations);
 router.get("/admin/pc-builds", requireAdminAuth, requirePermission("pcBuilder", "view"), rwo.listPcBuildsAdmin);
 router.get("/admin/service-tickets", requireAdminAuth, requirePermission("support", "view"), rwo.listServiceTickets);
+
+// ============================================================
+// PHASE 3 — BUSINESS SETUP WIZARD, READINESS, VALUATION & EXCEL INSPECTOR
+// ============================================================
+router.get("/admin/onboarding/wizard", requireAdminAuth, requireSensitiveFlag("canManageRoles"), onb.getOnboardingWizardState);
+router.post("/admin/onboarding/wizard/:stageKey", requireAdminAuth, requireSensitiveFlag("canManageRoles"), onb.saveOnboardingStage);
+router.get("/admin/onboarding/readiness", requireAdminAuth, requirePermission("dashboard", "view"), onb.getBusinessReadiness);
+router.post("/admin/onboarding/valuation-policy", requireAdminAuth, requireSensitiveFlag("canManageRoles"), onb.setValuationPolicy);
+router.get("/admin/onboarding/providers", requireAdminAuth, requirePermission("settings", "view"), onb.getExternalProvidersStatus);
+router.post("/admin/onboarding/import/inspect", requireAdminAuth, requirePermission("products", "create"), uploadSheet.single("file"), onb.inspectSpreadsheet);
 
 module.exports = router;
